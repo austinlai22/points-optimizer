@@ -50,12 +50,12 @@ describe('PortfolioSummary', () => {
 
     it('shows the portal total at the guaranteed basis', () => {
       renderSummary('guaranteed', [ventureX], balances);
-      expect(headline('Total portfolio value')).toBe('$1,000');
+      expect(headline('Total value of your points')).toBe('$1,000');
     });
 
     it('shows the estimate at the potential-transfer basis', () => {
       renderSummary('transfer', [ventureX], balances);
-      expect(headline('Total at potential transfer value')).toBe('$1,750');
+      expect(headline('Total at the transfer estimate')).toBe('$1,750');
     });
   });
 
@@ -66,8 +66,8 @@ describe('PortfolioSummary', () => {
     renderSummary('transfer', [ventureX], { venturex: 100_000 });
     // Two matches each: the range label, and the basis button of the same
     // name — both legitimate, since the control names the same three figures.
-    expect(screen.getAllByText('Cash-back floor').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Guaranteed travel').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Cash value').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Travel value').length).toBeGreaterThan(0);
     expect(screen.queryByText('Transfer ceiling')).not.toBeInTheDocument();
   });
 
@@ -83,11 +83,11 @@ describe('PortfolioSummary', () => {
   it('sums across issuers rather than showing only the largest', () => {
     renderSummary('guaranteed', [reserve, ventureX], { csr: 200_000, venturex: 100_000 });
     // $2,000 Chase + $1,000 Capital One.
-    expect(headline('Total portfolio value')).toBe('$3,000');
+    expect(headline('Total value of your points')).toBe('$3,000');
   });
 
   it('reports zero for an empty portfolio rather than breaking', () => {
     renderSummary('guaranteed', [], {});
-    expect(headline('Total portfolio value')).toBe('$0');
+    expect(headline('Total value of your points')).toBe('$0');
   });
 });

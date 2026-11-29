@@ -130,7 +130,7 @@ const STEPS: { title: string; body: string; visual: ReactNode }[] = [
     ),
   },
   {
-    title: 'Add your cash position (optional)',
+    title: 'Add your cash details (optional)',
     body: "Enter the cash you have for travel and what you spend in a month, and it won't suggest paying cash if that would leave you short. Skip it to compare on value only.",
     visual: (
       <div className="w-56 rounded-2xl bg-white p-4 shadow-card">
@@ -140,7 +140,7 @@ const STEPS: { title: string; body: string; visual: ReactNode }[] = [
   },
   {
     title: 'Get your answer',
-    body: 'Enter the cash price and any award or Chase Travel price, or describe the trip in a sentence. You get one recommendation and the numbers behind it.',
+    body: 'Enter the cash price and any points price from an airline, hotel or Chase Travel, or describe the trip in a sentence. You get one recommendation and the numbers behind it.',
     visual: (
       <div className={`${HERO_SURFACE} flex w-56 items-center gap-3 rounded-2xl p-4`}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal text-slate-50">
@@ -216,11 +216,11 @@ const MORE: { title: string; ai?: boolean; body: string; href: string; link: str
 const FAQ: { q: string; a: ReactNode }[] = [
   {
     q: 'Can PointCompass see Chase Points Boost offers?',
-    a: 'No. Offers change often and are only visible inside Chase Travel, which PointCompass never accesses. Instead it calculates your breakeven: the highest points price at which Chase Travel would be your best option. If you enter the price Chase Travel shows, the recommendation uses it.',
+    a: 'No. Offers change often and are only visible inside Chase Travel, which PointCompass never accesses. Instead it works out the most points worth paying in Chase Travel for your trip. If you enter the price Chase Travel shows, the recommendation uses it.',
   },
   {
     q: 'Is this financial advice?',
-    a: 'No. PointCompass is a calculator, and every assumption it makes is shown with the result. Prices, award charts and card terms change, so please confirm them before booking.',
+    a: 'No. PointCompass is a calculator, and every assumption it makes is shown with the result. Prices, points prices and card terms change, so please confirm them before booking.',
   },
   {
     q: 'What information do you keep?',
@@ -249,12 +249,12 @@ const FAQ: { q: string; a: ReactNode }[] = [
 const NUMBERS: { title: string; body: string; icon: ReactNode }[] = [
   {
     title: 'Chase rules, from Chase',
-    body: `Points Boost and the Reserve legacy rate are taken only from Chase's own pages, each stored with its link, Chase's wording and the date it was checked, most recently ${formatVerifiedOn(boostData.non_boost_rate.verified_on)}.`,
+    body: `Points Boost and the Sapphire Reserve's older 1.5¢ rate are taken only from Chase's own pages, each stored with its link, Chase's wording and the date it was checked, most recently ${formatVerifiedOn(boostData.non_boost_rate.verified_on)}.`,
     icon: <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />,
   },
   {
     title: 'Sourced and dated',
-    body: `Every transfer ratio and card is linked to its source. Ratios were last checked in ${ratiosCheckedOn ? formatVerifiedOn(ratiosCheckedOn) : 'an unrecorded month'} and card terms in ${formatVerifiedOn(CARD_TERMS_VERIFIED_ON)}. Tests fail if anything goes six months unchecked.`,
+    body: `Every transfer rate and card is linked to its source. Transfer rates were last checked in ${ratiosCheckedOn ? formatVerifiedOn(ratiosCheckedOn) : 'an unrecorded month'} and card terms in ${formatVerifiedOn(CARD_TERMS_VERIFIED_ON)}. Tests fail if anything goes six months unchecked.`,
     icon: (
       <>
         <rect x="4" y="5" width="16" height="15" rx="2" />
@@ -274,7 +274,7 @@ const NUMBERS: { title: string; body: string; icon: ReactNode }[] = [
   },
   {
     title: 'Your prices only',
-    body: 'PointCompass never looks up fares or award availability. It works only with the prices you enter.',
+    body: 'PointCompass never looks up prices or which seats are bookable with points. It works only with the prices you enter.',
     icon: (
       <>
         <path d="M20 12l-8 8-8-8 8-8h8z" />
@@ -316,13 +316,12 @@ export function Landing() {
             For travel credit card holders · Free · No sign-up
           </p>
           <h1 className="mx-auto mt-6 max-w-4xl font-display text-5xl font-semibold tracking-tight text-navy-950 sm:text-6xl lg:text-7xl">
-            Points or cash? Know before you book.
+            Should you use points or pay cash?
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-navy-950/60 sm:text-xl">
-            Enter a trip and the points you have. PointCompass tells you whether to pay cash, transfer
-            points to an airline or hotel, or book through your card's travel portal. It follows each
-            bank's own rules, including Chase's Points Boost and the Sapphire Reserve's 2025 rate
-            changes.
+            Enter a trip and the points you have. PointCompass tells you whether to pay cash, move
+            points to an airline or hotel, or book on your card's travel site. It follows each bank's
+            own rules, including Chase's Points Boost and the 2025 changes to the Sapphire Reserve.
           </p>
           <div ref={heroRef} className="mt-9 flex flex-wrap justify-center gap-3">
             <a href="/app" onClick={linkHandler('/app')} className={PRIMARY_BUTTON}>
@@ -456,7 +455,7 @@ export function Landing() {
               </div>
               {example.chaseTravel && (
                 <div className="mt-6 border-t border-slate-50/10 pt-5">
-                  <p className={LABEL_ON_DARK}>Chase Travel breakeven</p>
+                  <p className={LABEL_ON_DARK}>Most worth paying in Chase Travel</p>
                   <BreakevenScale
                     breakevenPoints={example.chaseTravel.breakevenPoints}
                     standardPoints={example.chaseTravel.nonBoostPoints}
@@ -470,14 +469,13 @@ export function Landing() {
         </Reveal>
         <p className="mt-6 text-center text-sm text-navy-950/45">
           Illustrative example. The prices and balances are invented and were calculated with the
-          live tool in {formatVerifiedOn(EXAMPLE.asOf)}. They are not current fares or award prices.
+          live tool in {formatVerifiedOn(EXAMPLE.asOf)}. They are not current cash or points prices.
         </p>
       </Section>
 
       <Section id="different">
         <SectionHeading
           id="different"
-          eyebrow="Why PointCompass"
           title="What it checks for you"
         />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -499,7 +497,7 @@ export function Landing() {
             <div className={`${TILE} flex h-full flex-col p-7 sm:p-8`}>
               <h3 className="font-display text-2xl font-semibold text-navy-950">Whether the points are worth using</h3>
               <p className="mt-3 text-sm leading-relaxed text-navy-950/60">
-                If a redemption gets less than your points are usually worth, it says to pay cash and
+                If a points booking gets less than your points are usually worth, it says to pay cash and
                 keep them.
               </p>
               <div className="mt-auto pt-6">
@@ -525,10 +523,10 @@ export function Landing() {
           </Reveal>
           <Reveal className="lg:col-span-2" delay={80}>
             <div className={`${TILE} h-full p-7 sm:p-8`}>
-              <h3 className="font-display text-2xl font-semibold text-navy-950">Every transfer partner</h3>
+              <h3 className="font-display text-2xl font-semibold text-navy-950">Every airline and hotel program</h3>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-navy-950/60">
                 All {transferPartners.length} airline and hotel programs the six banks transfer to, each at
-                the bank's published ratio.
+                the rate the bank publishes.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {partnerNames.slice(0, 16).map((name) => (
@@ -546,7 +544,7 @@ export function Landing() {
       </Section>
 
       <Section id="more" tone="white">
-        <SectionHeading id="more" eyebrow="Also in PointCompass" title="More ways to use it" />
+        <SectionHeading id="more" title="More ways to use it" />
         <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {MORE.map(({ title, ai, body, href, link, visual }, i) => (
             <Reveal key={title} delay={i * 80}>
@@ -582,7 +580,7 @@ export function Landing() {
           {[
             { step: '1', title: 'Add the connector', body: 'In Claude, add a custom connector with the PointCompass address. It takes a minute and needs no account here.' },
             { step: '2', title: 'Ask in your own words', body: '“I have 80,000 Chase points. Should I use them on a $900 flight to Lisbon?”' },
-            { step: '3', title: 'Get the same answer as here', body: 'Claude shows PointCompass’s recommendation, the transfer ratios with their sources, and the assumptions.' },
+            { step: '3', title: 'Get the same answer as here', body: 'Claude shows PointCompass’s recommendation, the transfer rates with their sources, and the assumptions.' },
           ].map(({ step, title, body }, i) => (
             <Reveal key={step} delay={i * 80}>
               <div className={`${TILE} h-full p-7`}>
@@ -608,8 +606,7 @@ export function Landing() {
       <Section id="faq" tone="white">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <div>
-            <p className="text-sm font-semibold text-navy/70">FAQ</p>
-            <h2 id="faq-heading" className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy-950 sm:text-5xl">
+            <h2 id="faq-heading" className="font-display text-3xl font-semibold tracking-tight text-navy-950 sm:text-5xl">
               Frequently asked questions
             </h2>
             <div className="mt-8 hidden text-navy/15 lg:block" aria-hidden="true">
@@ -638,9 +635,8 @@ export function Landing() {
       <Section id="numbers">
         <SectionHeading
           id="numbers"
-          eyebrow="About the numbers"
           title="Where the numbers come from"
-          intro="Every rule and ratio has a source and a check date. Estimates are labelled."
+          intro="Every rule and transfer rate has a source and a check date. Estimates are labelled."
         />
         <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {NUMBERS.map(({ title, body, icon }, i) => (
@@ -672,7 +668,7 @@ export function Landing() {
             <div className="relative max-w-lg">
               <h2 className="font-display text-3xl font-semibold text-slate-50 sm:text-4xl">Check your next trip</h2>
               <p className="mt-3 text-slate-50/70">
-                Enter a price and your balances. No account or bank login.
+                Enter a price to start, and add your cards for an answer based on your points. No account or bank login.
               </p>
               <a
                 ref={closingRef}

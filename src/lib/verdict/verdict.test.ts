@@ -71,7 +71,7 @@ describe('Chase Points Boost and the Reserve legacy rate', () => {
     expect(result.chaseTravel!.legacyApplied).toBe(false);
     expect(result.chaseTravel!.floorCents).toBeCloseTo(1);
     expect(result.chaseTravel!.maxCents).toBe(1.5);
-    expect(result.assumptions.join(' ')).toMatch(/Preferred legacy/);
+    expect(result.assumptions.join(' ')).toMatch(/older Sapphire Preferred rate/);
   });
 
   // Spec case 3.
@@ -351,12 +351,12 @@ describe('awards that cannot be used, and taxes above the price', () => {
   it("says when no held card transfers to the award's program", () => {
     const result = run({ award: { partnerId: 'delta', pointsRequired: 30_000 } });
     expect(result.options.some((o) => o.partner?.id === 'delta')).toBe(false);
-    expect(result.assumptions).toContain("None of your cards transfer points to Delta SkyMiles, so its award price isn't one of the options.");
+    expect(result.assumptions).toContain("None of your cards transfer points to Delta SkyMiles, so its points price isn't one of the options.");
   });
 
   it('says when the balance is too small for the award', () => {
     const result = run({ balances: { csr: 10_000 }, award: { partnerId: 'united', pointsRequired: 30_000 } });
-    expect(result.assumptions.some((a) => a.startsWith("Your points aren't enough to transfer for the 30,000-point United MileagePlus award"))).toBe(true);
+    expect(result.assumptions.some((a) => a.startsWith("Your points aren't enough to transfer for the 30,000-point United MileagePlus booking"))).toBe(true);
   });
 
   it('values an award whose taxes exceed the price at zero, never below', () => {

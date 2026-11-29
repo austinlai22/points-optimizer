@@ -32,8 +32,8 @@ export function verdictHeadline(result: Pick<VerdictResult, 'verdict' | 'bestOpt
       return 'Book in Chase Travel';
     case 'BOOK_TRAVEL_PORTAL':
       return result.bestOption
-        ? `Book through ${ISSUER_LABELS[result.bestOption.issuer]}'s travel portal`
-        : 'Book through your travel portal';
+        ? `Book on ${ISSUER_LABELS[result.bestOption.issuer]}'s travel site`
+        : "Book on your card's travel site";
     case 'WAIT_OR_RECONSIDER':
       return 'Wait to book';
   }

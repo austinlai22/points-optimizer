@@ -100,7 +100,7 @@ export function RedemptionPathCard({ path, rank, isTied, tripCashPrice }: Redemp
         <p className={`mt-1 flex items-center gap-1.5 text-sm ${textSecondary}`}>
           {kind === 'transfer' ? <TransferIcon /> : <PortalIcon />}
           {kind === 'portal'
-            ? "Book through the card's travel portal"
+            ? "Book on the card's travel site"
             : needsNoTransfer
               ? // Calling this a transfer would be wrong: there is nothing to move.
                 `Book directly with ${partner?.name}`

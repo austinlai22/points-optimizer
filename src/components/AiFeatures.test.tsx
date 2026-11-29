@@ -35,8 +35,8 @@ describe('describing a trip in your own words', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fill in' }));
     await waitFor(() => expect(screen.getByLabelText(/trip cash price/i)).toHaveValue(900));
     expect(screen.getByLabelText(/airline or hotel program/i)).toHaveValue('united');
-    expect(screen.getByLabelText(/award price in points/i)).toHaveValue(60000);
-    expect(screen.getByLabelText(/taxes and fees on the award/i)).toHaveValue(85);
+    expect(screen.getByLabelText(/^price in points/i)).toHaveValue(60000);
+    expect(screen.getByLabelText(/taxes and fees when paying with points/i)).toHaveValue(85);
     expect(screen.getByText(/read without ai/i)).toBeInTheDocument();
   });
 
@@ -231,7 +231,7 @@ describe('trips handed between PointCompass and Claude', () => {
   it('opens a trip from a link with it after "#"', () => {
     visit('/app#price=900&partner=united&points=60000&fees=85');
     expect(screen.getByLabelText(/trip cash price/i)).toHaveValue(900);
-    expect(screen.getByLabelText(/award price in points/i)).toHaveValue(60000);
+    expect(screen.getByLabelText(/^price in points/i)).toHaveValue(60000);
   });
 
   it('copies saved trips as text for Claude, without balances', async () => {

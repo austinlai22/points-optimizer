@@ -96,11 +96,11 @@ export const VALUATION_KEY_BY_BASIS: Record<ValuationBasis, 'floor' | 'marker' |
 // Label for the selected figure, used wherever that figure is shown on its
 // own rather than as part of the floor-to-ceiling range.
 export const VALUATION_LABEL_BY_BASIS: Record<ValuationBasis, string> = {
-  cashBack: 'Cash-back floor',
-  guaranteed: 'Realistic value',
+  cashBack: 'Cash value',
+  guaranteed: 'Travel value',
   // "Potential" is load-bearing: unlike the other two, this figure is this
   // app's own assumption rather than a rate any issuer publishes.
-  transfer: 'Potential transfer value',
+  transfer: 'Transfer estimate',
 };
 
 export interface CardValuation {

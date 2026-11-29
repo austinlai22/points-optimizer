@@ -33,9 +33,9 @@ const EPSILON = 1e-9;
 const atLeast = (value: number, threshold: number) => value >= threshold - EPSILON;
 
 const BASIS_DESCRIPTION: Record<ValuationBasis, string> = {
-  cashBack: 'cash-back value',
-  guaranteed: 'guaranteed travel value',
-  transfer: "potential transfer value, which is this app's own estimate",
+  cashBack: 'cash value',
+  guaranteed: 'travel value (what they buy on a card\'s travel site)',
+  transfer: "this app's own transfer estimate",
 };
 
 type DecisionCode =
@@ -116,7 +116,7 @@ function strainSentence(runway: RunwayResult): string {
 function describeOption(option: PointsOption): string {
   if (option.kind === 'transfer') return `transfer to ${option.partner!.name}`;
   if (option.kind === 'chaseTravel') return 'book in Chase Travel';
-  return `book through ${ISSUER_LABELS[option.issuer]}'s travel portal`;
+  return `book on ${ISSUER_LABELS[option.issuer]}'s travel site`;
 }
 
 function describeVerdict(decision: Decision): string {
@@ -142,7 +142,7 @@ function buildReason(decision: Decision, payCash: RunwayResult): string {
     if (option.kind === 'chaseTravel') {
       return `Book in Chase Travel for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
     }
-    return `Book through ${ISSUER_LABELS[option.issuer]}'s travel portal for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
+    return `Book on ${ISSUER_LABELS[option.issuer]}'s travel site for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
   }
 
   switch (code) {
@@ -151,7 +151,7 @@ function buildReason(decision: Decision, payCash: RunwayResult): string {
     case 'belowBenchmark':
       return `Pay cash. Your best points option returns ${formatCents(best!.cppCents!)} per point, less than the ${formatCents(best!.benchmarkCents)} these points are usually worth.`;
     case 'marginal':
-      return `Pay cash and keep your points. At ${formatCents(best!.cppCents!)} per point, this redemption is not clearly better than their usual value of ${formatCents(best!.benchmarkCents)}.`;
+      return `Pay cash and keep your points. At ${formatCents(best!.cppCents!)} per point, this use of points isn't clearly better than their usual value of ${formatCents(best!.benchmarkCents)}.`;
     default:
       return `Wait to book. ${strainSentence(payCash)}, and ${best ? 'your points do not offer good value for this trip' : 'your points are not enough to cover it'}.`;
   }
@@ -371,12 +371,12 @@ export function evaluateVerdict(input: VerdictInput): VerdictResult {
       );
     } else if (chaseCardType === 'reserve' && chase.reserveAppliedBeforeCutoff === undefined && today < LEGACY_EXPIRES_ON) {
       assumptions.push(
-        "The 1.5¢ legacy rate isn't counted, because it wasn't said whether this Sapphire Reserve was applied for before June 23, 2025. Answer that to include it.",
+        "The older 1.5¢ Sapphire Reserve rate isn't counted, because you didn't say whether you applied for the card before June 23, 2025. Answer that to include it.",
       );
     } else if (chaseCardType === 'reserve' && chase.reserveAppliedBeforeCutoff && today >= LEGACY_EXPIRES_ON) {
-      assumptions.push('The Sapphire Reserve legacy rate of 1.5¢ ended on October 26, 2027.');
+      assumptions.push('The older Sapphire Reserve rate of 1.5¢ ended on October 26, 2027.');
     } else if (chaseCardType === 'preferred') {
-      assumptions.push('No Sapphire Preferred legacy rate is applied, because Chase has not confirmed one.');
+      assumptions.push('No older Sapphire Preferred rate is applied, because Chase has not confirmed one.');
     }
   }
 
@@ -388,12 +388,12 @@ export function evaluateVerdict(input: VerdictInput): VerdictResult {
     const reachable = partner !== undefined && ownedCards.some((c) => c.transferEligible && partner.ratiosByIssuer[c.issuer] !== undefined);
     assumptions.push(
       reachable
-        ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} award, so it isn't one of the options.`
-        : `None of your cards transfer points to ${name}, so its award price isn't one of the options.`,
+        ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} booking, so it isn't one of the options.`
+        : `None of your cards transfer points to ${name}, so its points price isn't one of the options.`,
     );
   }
   if (award && awardTaxes === 0 && options.some((o) => o.kind === 'transfer')) {
-    assumptions.push('Taxes and fees on the award are assumed to be $0. Enter them if the airline or hotel charges any.');
+    assumptions.push('Taxes and fees when paying with points are assumed to be $0. Enter them if the airline or hotel charges any.');
   }
   if (payCash.strained || decision.code === 'protectsCash') {
     assumptions.push(

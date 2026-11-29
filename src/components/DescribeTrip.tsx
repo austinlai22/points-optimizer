@@ -39,7 +39,7 @@ export function DescribeTrip({
     let note = VIA_NOTE[via];
     let checked = trip;
     if (trip.program && !reachablePrograms.has(trip.program)) {
-      note += ` None of your cards in Portfolio transfer to ${partnerName(trip.program)}, so that award was left out.`;
+      note += ` None of your cards in Portfolio transfer to ${partnerName(trip.program)}, so that points price was left out.`;
       checked = { ...trip, program: null, award_points: null, award_taxes_usd: null, partner_points_held: null };
     }
     const filled = onFill(trip);

@@ -86,7 +86,7 @@ export function PortfolioView() {
       >
         <p>
           Turn on each card you hold and enter its points balance. Each card shows what its points
-          are worth as cash back and when booked through the bank's travel portal. Points can only
+          are worth as cash back and when booked on the bank's travel site. Points can only
           be combined within the same bank.
         </p>
       </PageIntro>

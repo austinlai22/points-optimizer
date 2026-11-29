@@ -76,7 +76,7 @@ export function ChaseTravelInputs({
               </button>
             </div>
             <p className="mt-1.5 text-xs text-navy-950/50">
-              If so, Chase redeems points earned before October 26, 2025 at 1.5¢ each in Chase Travel
+              If so, Chase values points earned before October 26, 2025 at 1.5¢ each in Chase Travel
               until October 26, 2027. Not sure? Leave it blank and that rate isn't counted.
             </p>
             {values.appliedBeforeCutoff && (

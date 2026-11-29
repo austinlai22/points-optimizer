@@ -71,8 +71,8 @@ describe('ValueRangeBar', () => {
   it('shows both published figures as a legend', () => {
     renderBar('guaranteed');
     expect(screen.getByText('$600')).toBeInTheDocument();
-    expect(screen.getByText('floor')).toBeInTheDocument();
-    expect(screen.getByText('guaranteed')).toBeInTheDocument();
+    expect(screen.getByText('as cash')).toBeInTheDocument();
+    expect(screen.getByText('for travel')).toBeInTheDocument();
   });
 
   describe('the axis never moves when the basis does', () => {
@@ -145,9 +145,9 @@ describe('ValueRangeBar', () => {
   describe('the highlighted figure', () => {
     it('names and shows the selected basis', () => {
       for (const [basis, label, value] of [
-        ['cashBack', 'Cash-back floor', '$600'],
-        ['guaranteed', 'Realistic value', '$1,200'],
-        ['transfer', 'Potential transfer value', '$2,100'],
+        ['cashBack', 'Cash value', '$600'],
+        ['guaranteed', 'Travel value', '$1,200'],
+        ['transfer', 'Transfer estimate', '$2,100'],
       ] as const) {
         const { unmount } = renderBar(basis);
         expect(highlightedValue(label), basis).toBe(value);

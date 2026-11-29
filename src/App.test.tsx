@@ -13,7 +13,7 @@ function visit(url: string) {
 describe('routes', () => {
   it('shows the landing page at /', () => {
     visit('/');
-    expect(screen.getByRole('heading', { level: 1, name: /points or cash/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /use points or pay cash/i })).toBeInTheDocument();
   });
 
   it("runs the landing page's worked example through the real engine", () => {

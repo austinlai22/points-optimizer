@@ -113,7 +113,7 @@ export function describePointsOption(option: PointsOption): { title: string; det
     return { title: `Transfer to ${option.partner?.name ?? 'partner'}`, detail: `from ${ISSUER_LABELS[option.issuer]}` };
   }
   if (option.kind === 'chaseTravel') return { title: 'Book in Chase Travel', detail: option.isEstimate ? 'estimated price' : 'price you entered' };
-  return { title: `${ISSUER_LABELS[option.issuer]} travel portal`, detail: 'book with points' };
+  return { title: `${ISSUER_LABELS[option.issuer]} travel site`, detail: 'book with points' };
 }
 
 // What a saved trip remembers of the recommendation it got when saved, so it
@@ -233,7 +233,7 @@ export function valueFromInputs(trip: TripInputs, heldIssuers: Issuer[]): Entere
     candidates.push({
       cppCents: (valueBought * 100) / points,
       title: `Transfer to ${partner.name}`,
-      detail: 'award price you entered',
+      detail: 'points price you entered',
       pointsUsed: points,
       perPartnerPoint: ratio === null,
       unit: ratio === null ? partner.name : null,

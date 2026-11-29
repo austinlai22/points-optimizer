@@ -344,7 +344,7 @@ export function TripsView() {
 
               {cashMissing && compared.length > 0 && (
                 <p className="mb-4 text-sm text-navy-950/55">
-                  Recommendations are on value alone. Add your cash position in{' '}
+                  Recommendations are on value alone. Add your cash details in{' '}
                   <a href="/app" onClick={linkHandler('/app')} className={`rounded font-medium text-navy underline underline-offset-2 ${FOCUS_RING}`}>
                     Check a trip
                   </a>{' '}

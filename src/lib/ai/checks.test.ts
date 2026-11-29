@@ -22,7 +22,7 @@ describe('checking what was read from a description', () => {
   it('catches a likely slip in the points, either way', () => {
     // $900 for 6,000 miles is 13.6¢ a point: surely 60,000.
     expect(readingChecks(parsed({ trip_cash_price_usd: 900, program: 'united', award_points: 6000 })).warnings).toEqual([
-      expect.stringMatching(/^That's 15¢ a point for the award, far above usual\. .*6,000 may be missing a zero/),
+      expect.stringMatching(/^That's 15¢ a point for the points price, far above usual\. .*6,000 may be missing a zero/),
     ]);
     expect(readingChecks(parsed({ trip_cash_price_usd: 300, chase_travel_points: 300000 })).warnings).toEqual([
       expect.stringMatching(/0\.1¢ a point for Chase Travel, far below usual.*300,000 may have a zero too many/),
@@ -34,11 +34,11 @@ describe('checking what was read from a description', () => {
       'The taxes and fees ($120) are as much as the cash price ($100). Check both.',
     ]);
     expect(readingChecks(parsed({ trip_cash_price_usd: 900, program: 'united', award_points: 50000, partner_points_held: 80000 })).warnings).toEqual([
-      expect.stringMatching(/more United MileagePlus points \(80,000\) than the award costs \(50,000\)/),
+      expect.stringMatching(/more United MileagePlus points \(80,000\) than the booking costs \(50,000\)/),
     ]);
     expect(readingChecks(parsed({ award_points: 50000 })).warnings).toEqual([
       'No cash price found. Add it below to get a recommendation.',
-      'Found an award price but not its program. Choose the program below.',
+      "Found a points price but not which airline or hotel it's from. Choose it below.",
     ]);
   });
 

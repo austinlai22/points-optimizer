@@ -45,19 +45,19 @@ describe('TripOptimizerView verdict', () => {
     type(/trip cash price/i, '1000');
     expect(verdictCard().getByRole('heading', { name: 'Pay cash' })).toBeInTheDocument();
     expect(verdictCard().getByText(/on value alone/i)).toBeInTheDocument();
-    expect(verdictCard().getByText(/no cash position was given/i, { selector: 'li' })).toBeInTheDocument();
+    expect(verdictCard().getByText(/no cash details were given/i, { selector: 'li' })).toBeInTheDocument();
   });
 
   it('treats the June 23, 2025 question as optional, and says so when it is skipped', () => {
     renderView();
     type(/trip cash price/i, '1000');
     const group = screen.getByRole('group', { name: /applied before june 23, 2025\? \(optional\)/i });
-    expect(verdictCard().getByText(/legacy rate isn't counted/i, { selector: 'li' })).toBeInTheDocument();
+    expect(verdictCard().getByText(/older 1\.5¢ sapphire reserve rate isn't counted/i, { selector: 'li' })).toBeInTheDocument();
 
     const yes = within(group).getByRole('button', { name: 'Yes' });
     fireEvent.click(yes);
     expect(yes).toHaveAttribute('aria-pressed', 'true');
-    expect(verdictCard().queryByText(/legacy rate isn't counted/i, { selector: 'li' })).toBeNull();
+    expect(verdictCard().queryByText(/older 1\.5¢ sapphire reserve rate isn't counted/i, { selector: 'li' })).toBeNull();
     // Tapping it again clears the answer.
     fireEvent.click(yes);
     expect(yes).toHaveAttribute('aria-pressed', 'false');
@@ -94,7 +94,7 @@ describe('TripOptimizerView verdict', () => {
     const choices = within(screen.getByRole('radiogroup'));
     expect(choices.getByRole('radio', { checked: true })).toHaveTextContent(/transfer/i);
     expect(localStorage.getItem('cco:basis')).toBe('guaranteed');
-    fireEvent.click(choices.getByRole('radio', { name: /cash-back floor/i }));
+    fireEvent.click(choices.getByRole('radio', { name: /cash value/i }));
     expect(localStorage.getItem('cco:basis')).toBe('cashBack');
   });
 
@@ -102,10 +102,10 @@ describe('TripOptimizerView verdict', () => {
     renderView();
     type(/trip cash price/i, '300');
     type(/airline or hotel program/i, 'united');
-    type(/award price in points/i, '20000');
-    type(/taxes and fees on the award/i, '250');
+    type(/^price in points/i, '20000');
+    type(/taxes and fees when paying with points/i, '250');
     expect(screen.queryByText(/at least the trip's cash price/i)).toBeNull();
-    type(/taxes and fees on the award/i, '300');
+    type(/taxes and fees when paying with points/i, '300');
     expect(screen.getByText(/at least the trip's cash price/i)).toBeInTheDocument();
   });
 
@@ -124,7 +124,7 @@ describe('TripOptimizerView verdict', () => {
   it('puts the optional cash position after the trip and Chase Travel', () => {
     renderView();
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings.indexOf('Your cash position (optional)')).toBeGreaterThan(headings.indexOf('Chase Travel'));
+    expect(headings.indexOf('Your cash (optional)')).toBeGreaterThan(headings.indexOf('Chase Travel'));
     expect(headings.indexOf('Chase Travel')).toBeGreaterThan(headings.indexOf('The trip'));
   });
 
@@ -188,15 +188,15 @@ describe('Check a trip with no cards saved', () => {
     renderView({ owned: {}, balances: {} });
     type(/trip cash price/i, '700');
     fireEvent.change(screen.getByLabelText(/airline or hotel program/i), { target: { value: 'united' } });
-    type(/award price in points/i, '30000');
-    type(/taxes and fees on the award/i, '50');
+    type(/^price in points/i, '30000');
+    type(/taxes and fees when paying with points/i, '50');
     expect(generalCard().getByRole('heading', { name: 'Good use of points' })).toBeInTheDocument();
     expect(generalCard().getByText(/2\.17¢/)).toBeInTheDocument();
     expect(generalCard().getByRole('link', { name: /add your cards/i })).toHaveAttribute('href', '/portfolio');
     expect(screen.queryByRole('heading', { name: 'Pay cash' })).toBeNull();
     // Nothing card- or cash-specific is asked for.
     expect(screen.queryByLabelText(/points already in your account/i)).toBeNull();
-    expect(screen.queryByRole('heading', { name: /your cash position/i })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /your cash \(optional\)/i })).toBeNull();
     // The Portfolio notice stays up.
     expect(screen.getByText(/haven't added any cards yet/i)).toBeInTheDocument();
   });
@@ -205,7 +205,7 @@ describe('Check a trip with no cards saved', () => {
     renderView({ owned: {}, balances: {} });
     type(/trip cash price/i, '300');
     fireEvent.change(screen.getByLabelText(/airline or hotel program/i), { target: { value: 'hilton' } });
-    type(/award price in points/i, '60000');
+    type(/^price in points/i, '60000');
     expect(generalCard().getByRole('heading', { name: 'Poor use of points' })).toBeInTheDocument();
     expect(generalCard().getByText(/assumes 1 card point becomes 1 hilton/i)).toBeInTheDocument();
   });

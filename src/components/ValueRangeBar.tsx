@@ -93,11 +93,11 @@ export function ValueRangeBar({ valuation, axisMax }: ValueRangeBarProps) {
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-navy-950/55">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-navy" aria-hidden="true" />
-          {formatUSD(floor)} <span className="font-sans text-navy-950/40">floor</span>
+          {formatUSD(floor)} <span className="font-sans text-navy-950/40">as cash</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-navy/35" aria-hidden="true" />
-          {formatUSD(marker)} <span className="font-sans text-navy-950/40">guaranteed</span>
+          {formatUSD(marker)} <span className="font-sans text-navy-950/40">for travel</span>
         </span>
       </div>
       <div className="mt-3 rounded-2xl bg-teal/10 px-3 py-2.5 text-center">

@@ -44,5 +44,5 @@ export function computeRunway(cash: CashInputs, outlay: number): RunwayResult {
 // assumptions with CASH_NOT_GIVEN_ASSUMPTION rather than guessing.
 export const CASH_NOT_GIVEN: CashInputs = { available: Number.MAX_SAFE_INTEGER, monthlyLeftover: 0, monthlySpend: 1 };
 export const CASH_NOT_GIVEN_ASSUMPTION =
-  'No cash position was given, so paying cash is assumed not to leave you stretched. Add it to include that check.';
+  'No cash details were given, so paying cash is assumed not to leave you stretched. Add it to include that check.';
 

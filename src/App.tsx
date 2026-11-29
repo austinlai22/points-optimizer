@@ -11,7 +11,7 @@ import { Privacy } from './pages/Privacy';
 import { Agents } from './pages/Agents';
 
 const PAGES: Record<string, { name: PageName; title: string }> = {
-  '/': { name: 'home', title: 'PointCompass: points or cash? Know before you book.' },
+  '/': { name: 'home', title: 'PointCompass: should you use points or pay cash?' },
   '/app': { name: 'check', title: 'Check a trip · PointCompass' },
   '/portfolio': { name: 'portfolio', title: 'Portfolio · PointCompass' },
   '/trips': { name: 'trips', title: 'My trips · PointCompass' },

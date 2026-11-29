@@ -26581,7 +26581,7 @@ function verdictHeadline(result) {
 		case "PAY_CASH": return "Pay cash";
 		case "TRANSFER_POINTS": return result.bestOption?.pointsUsed === 0 ? "Use your partner points" : "Transfer points";
 		case "BOOK_CHASE_TRAVEL": return "Book in Chase Travel";
-		case "BOOK_TRAVEL_PORTAL": return result.bestOption ? `Book through ${ISSUER_LABELS[result.bestOption.issuer]}'s travel portal` : "Book through your travel portal";
+		case "BOOK_TRAVEL_PORTAL": return result.bestOption ? `Book on ${ISSUER_LABELS[result.bestOption.issuer]}'s travel site` : "Book on your card's travel site";
 		case "WAIT_OR_RECONSIDER": return "Wait to book";
 	}
 }
@@ -26618,9 +26618,9 @@ const CLEARLY_BEATS = verdict_config_default.clearly_beats_benchmark_multiplier;
 const EPSILON = 1e-9;
 const atLeast = (value, threshold) => value >= threshold - EPSILON;
 const BASIS_DESCRIPTION = {
-	cashBack: "cash-back value",
-	guaranteed: "guaranteed travel value",
-	transfer: "potential transfer value, which is this app's own estimate"
+	cashBack: "cash value",
+	guaranteed: "travel value (what they buy on a card's travel site)",
+	transfer: "this app's own transfer estimate"
 };
 function verdictFor(option) {
 	if (option.kind === "transfer") return "TRANSFER_POINTS";
@@ -26675,7 +26675,7 @@ function strainSentence(runway) {
 function describeOption(option) {
 	if (option.kind === "transfer") return `transfer to ${option.partner.name}`;
 	if (option.kind === "chaseTravel") return "book in Chase Travel";
-	return `book through ${ISSUER_LABELS[option.issuer]}'s travel portal`;
+	return `book on ${ISSUER_LABELS[option.issuer]}'s travel site`;
 }
 function describeVerdict(decision) {
 	if (decision.option) return describeOption(decision.option);
@@ -26693,12 +26693,12 @@ function buildReason(decision, payCash) {
 			return `Transfer ${formatPoints(option.pointsUsed)} ${ISSUER_LABELS[option.issuer]} points to ${option.partner.name}, ${valueClause(option)}${cashNote}`;
 		}
 		if (option.kind === "chaseTravel") return `Book in Chase Travel for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
-		return `Book through ${ISSUER_LABELS[option.issuer]}'s travel portal for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
+		return `Book on ${ISSUER_LABELS[option.issuer]}'s travel site for ${formatPoints(option.pointsUsed)} points, ${valueClause(option)}${cashNote}`;
 	}
 	switch (code) {
 		case "noOptions": return "Pay cash. None of your points balances is large enough for this trip.";
 		case "belowBenchmark": return `Pay cash. Your best points option returns ${formatCents(best.cppCents)} per point, less than the ${formatCents(best.benchmarkCents)} these points are usually worth.`;
-		case "marginal": return `Pay cash and keep your points. At ${formatCents(best.cppCents)} per point, this redemption is not clearly better than their usual value of ${formatCents(best.benchmarkCents)}.`;
+		case "marginal": return `Pay cash and keep your points. At ${formatCents(best.cppCents)} per point, this use of points isn't clearly better than their usual value of ${formatCents(best.benchmarkCents)}.`;
 		default: return `Wait to book. ${strainSentence(payCash)}, and ${best ? "your points do not offer good value for this trip" : "your points are not enough to cover it"}.`;
 	}
 }
@@ -26819,17 +26819,17 @@ function evaluateVerdict(input) {
 		if (pastedPrice === null) assumptions.push(`Chase Travel is assumed to charge the ${formatUSD(tripCashPrice)} cash price, without a Points Boost offer. Offers change often, so check the price Chase Travel shows.`);
 		if (!nonBoostRateStatedFor(chaseCardType)) assumptions.push(`Chase states the ${formatCents(NON_BOOST_CENTS)} value outside Points Boost for the Sapphire Reserve only. It publishes no figure for the ${cardType.name}, so PointCompass assumes the same.`);
 		if (legacyApplied) assumptions.push(chase.legacyPoints === void 0 ? `All ${formatPoints(chaseBalance)} of your Chase points are assumed to have been earned before October 26, 2025, so they redeem at ${formatCents(LEGACY_CENTS)} in Chase Travel until October 26, 2027.` : `${formatPoints(legacyPoints)} of your Chase points redeem at ${formatCents(LEGACY_CENTS)} in Chase Travel until October 26, 2027.`);
-		else if (chaseCardType === "reserve" && chase.reserveAppliedBeforeCutoff === void 0 && today < LEGACY_EXPIRES_ON) assumptions.push("The 1.5¢ legacy rate isn't counted, because it wasn't said whether this Sapphire Reserve was applied for before June 23, 2025. Answer that to include it.");
-		else if (chaseCardType === "reserve" && chase.reserveAppliedBeforeCutoff && today >= LEGACY_EXPIRES_ON) assumptions.push("The Sapphire Reserve legacy rate of 1.5¢ ended on October 26, 2027.");
-		else if (chaseCardType === "preferred") assumptions.push("No Sapphire Preferred legacy rate is applied, because Chase has not confirmed one.");
+		else if (chaseCardType === "reserve" && chase.reserveAppliedBeforeCutoff === void 0 && today < LEGACY_EXPIRES_ON) assumptions.push("The older 1.5¢ Sapphire Reserve rate isn't counted, because you didn't say whether you applied for the card before June 23, 2025. Answer that to include it.");
+		else if (chaseCardType === "reserve" && chase.reserveAppliedBeforeCutoff && today >= LEGACY_EXPIRES_ON) assumptions.push("The older Sapphire Reserve rate of 1.5¢ ended on October 26, 2027.");
+		else if (chaseCardType === "preferred") assumptions.push("No older Sapphire Preferred rate is applied, because Chase has not confirmed one.");
 	}
 	if (award && !options.some((o) => o.kind === "transfer" && o.partner?.id === award.partnerId)) {
 		const partner = transferPartners.find((p) => p.id === award.partnerId);
 		const name = partner?.name ?? "that program";
 		const reachable = partner !== void 0 && ownedCards.some((c) => c.transferEligible && partner.ratiosByIssuer[c.issuer] !== void 0);
-		assumptions.push(reachable ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} award, so it isn't one of the options.` : `None of your cards transfer points to ${name}, so its award price isn't one of the options.`);
+		assumptions.push(reachable ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} booking, so it isn't one of the options.` : `None of your cards transfer points to ${name}, so its points price isn't one of the options.`);
 	}
-	if (award && awardTaxes === 0 && options.some((o) => o.kind === "transfer")) assumptions.push("Taxes and fees on the award are assumed to be $0. Enter them if the airline or hotel charges any.");
+	if (award && awardTaxes === 0 && options.some((o) => o.kind === "transfer")) assumptions.push("Taxes and fees when paying with points are assumed to be $0. Enter them if the airline or hotel charges any.");
 	if (payCash.strained || decision.code === "protectsCash") assumptions.push(`Cash is treated as stretched if paying would leave less than ${formatMonths(verdict_config_default.strain.min_months_of_buffer)} of your usual spending, or if the trip costs more than ${verdict_config_default.strain.negative_leftover_max_share_of_cash * 100}% of your cash while your spending exceeds your income. These thresholds are this app's own rule of thumb.`);
 	return {
 		verdict: decision.verdict,

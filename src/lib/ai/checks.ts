@@ -42,7 +42,7 @@ export function readingChecks(t: ParsedTrip, filled: TripInputs | null = null): 
 
   if (keptPrice !== null) warnings.push(`No cash price in that, so the ${formatUSD(keptPrice)} already in the form was kept. Change it below if it's a different trip.`);
   else if (price === null) warnings.push('No cash price found. Add it below to get a recommendation.');
-  if (t.award_points !== null && !program) warnings.push('Found an award price but not its program. Choose the program below.');
+  if (t.award_points !== null && !program) warnings.push("Found a points price but not which airline or hotel it's from. Choose it below.");
   if (keptProgram) warnings.push(`No program in that, so the points were put with ${program}, already in the form. Change it below if that's wrong.`);
 
   if (price !== null && t.award_taxes_usd !== null && t.award_taxes_usd >= price) {
@@ -58,13 +58,13 @@ export function readingChecks(t: ParsedTrip, filled: TripInputs | null = null): 
   };
   // Taxes at or above the price already have their own warning.
   if (price !== null && t.award_points !== null && !(t.award_taxes_usd !== null && t.award_taxes_usd >= price)) {
-    outside(((price - (t.award_taxes_usd ?? 0)) * 100) / t.award_points, 'the award', t.award_points);
+    outside(((price - (t.award_taxes_usd ?? 0)) * 100) / t.award_points, 'the points price', t.award_points);
   }
   if (price !== null && t.chase_travel_points !== null) outside((price * 100) / t.chase_travel_points, 'Chase Travel', t.chase_travel_points);
 
   if (t.partner_points_held !== null && t.award_points !== null && t.partner_points_held > t.award_points) {
     warnings.push(
-      `You have more ${program ?? 'program'} points (${pts(t.partner_points_held)}) than the award costs (${pts(t.award_points)}), so no transfer is needed. Check the two weren't swapped.`,
+      `You have more ${program ?? 'program'} points (${pts(t.partner_points_held)}) than the booking costs (${pts(t.award_points)}), so no transfer is needed. Check the two weren't swapped.`,
     );
   }
   return { read, warnings };

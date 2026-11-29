@@ -79,7 +79,7 @@ describe('RedemptionPathCard', () => {
         tripCashPrice={600}
       />,
     );
-    expect(screen.getByText("Book through the card's travel portal")).toBeInTheDocument();
+    expect(screen.getByText("Book on the card's travel site")).toBeInTheDocument();
     expect(screen.queryByText(/Transfer to/)).not.toBeInTheDocument();
   });
 

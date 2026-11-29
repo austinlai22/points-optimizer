@@ -6,16 +6,16 @@ const CONNECTOR_URL = 'https://pointcompass.vercel.app/api/mcp';
 const CLAUDE_HELP = 'https://support.claude.com/en/articles/11175166';
 
 const TOOLS: { name: string; does: string }[] = [
-  { name: 'recommend_payment', does: 'Recommends paying cash, transferring, booking in Chase Travel or another portal, or waiting, for one trip, with the reasons and assumptions the website shows.' },
-  { name: 'list_transfer_partners', does: "Lists a bank's airline and hotel partners and ratios, including card-specific exceptions." },
-  { name: 'compute_cents_per_point', does: 'Works out the value per point of a redemption from its cash price, points price and taxes.' },
+  { name: 'recommend_payment', does: "Recommends paying cash, transferring, booking in Chase Travel or another bank's travel site, or waiting, for one trip, with the reasons and assumptions the website shows." },
+  { name: 'list_transfer_partners', does: "Lists the airlines and hotels a bank's points can move to, and at what rate, including exceptions for specific cards." },
+  { name: 'compute_cents_per_point', does: 'Works out what each point is worth on a booking, from its cash price, points price and taxes.' },
   { name: 'chase_travel_breakeven', does: 'Gives the highest Chase Travel points price worth accepting for a target value per point.' },
-  { name: 'points_boost_rules', does: "States Chase's own Points Boost and legacy-rate rules for a Chase card." },
+  { name: 'points_boost_rules', does: "States Chase's own rules on Points Boost and the older 1.5¢ Sapphire Reserve rate for a Chase card." },
 ];
 
 const EXAMPLES = [
   'Using PointCompass, should I pay $900 cash for a flight to Lisbon or use my 150,000 Chase points? United wants 60,000 miles plus $90.',
-  'Which airlines can I transfer Amex points to, and at what ratio?',
+  'Which airlines can I transfer Amex points to, and at what rate?',
   'Chase Travel shows 70,000 points for a $1,000 hotel. Is that worth it on a Sapphire Reserve?',
 ];
 
@@ -93,7 +93,7 @@ export function Agents() {
         <Section title="Limits">
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              It does not look up live fares, hotel rates, award availability or Points Boost offers.
+              It does not look up live fares, hotel rates, seats or rooms bookable with points, or Points Boost offers.
               It works only with the prices given to it.
             </li>
             <li>
@@ -101,7 +101,7 @@ export function Agents() {
               such as "potential transfer value", are labelled as estimates.
             </li>
             <li>
-              It is read-only and stores nothing about you or your conversation. It counts how often
+              It can't change anything, and it stores nothing about you or your conversation. It counts how often
               each tool is used, without any identifier, and limits how many requests one sender can
               make in an hour.
             </li>

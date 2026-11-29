@@ -299,7 +299,7 @@ export function TripComparison({
         </div>
       </div>
       <p className="border-t border-navy/10 px-4 py-3 text-center text-xs text-navy-950/50 sm:px-8">
-        Worked out with your current cards, balances and cash position, so a trip saved weeks ago reflects today’s numbers.
+        Worked out with your current cards, balances and cash details, so a trip saved weeks ago reflects today’s numbers.
       </p>
     </div>
   );

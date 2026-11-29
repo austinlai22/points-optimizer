@@ -118,7 +118,7 @@ function TakeawayLine({ topPath, tiedCount, tripCashPrice }: TakeawayLineProps) 
   // The way to pay, as the option cards below name it, not just the card.
   const way =
     topPath.kind === 'portal'
-      ? `book through the ${topPath.card.name} travel portal`
+      ? `book on the ${topPath.card.name} travel site`
       : topPath.pointsUsed === 0 && topPath.partnerPointsApplied > 0
         ? `book directly with ${topPath.partner?.name}`
         : `transfer from your ${topPath.card.name} to ${topPath.partner?.name}`;
@@ -127,7 +127,7 @@ function TakeawayLine({ topPath, tiedCount, tripCashPrice }: TakeawayLineProps) 
     return (
       <p className="mb-5 text-navy-950/70">
         {tied ? <>The best options ({tiedCount} tied) cost</> : <>The best option, to {way}, costs</>}{' '}
-        {amount} more than paying cash, so none of these redemptions is worthwhile for this trip.
+        {amount} more than paying cash, so none of them is worth it for this trip.
       </p>
     );
   }
@@ -518,8 +518,8 @@ export function TripOptimizerView() {
         }
       >
         <p>
-          Enter the trip's cash price to get a recommendation. Add an airline or hotel award price
-          to compare transferring points. The cash position section is optional.
+          Enter what the trip costs in cash. To compare with points, add the points price an
+          airline or hotel shows for the same trip. Your cash details are optional.
         </p>
       </PageIntro>
 
@@ -564,8 +564,8 @@ export function TripOptimizerView() {
                   </label>
                   {availablePartners.length === 0 ? (
                     <p className="text-sm text-navy-950/55">
-                      None of your cards transfer points to airline or hotel programs. Travel portal
-                      options still appear once you enter a price.
+                      None of your cards can move points to an airline or hotel. Booking on your card's
+                      travel site still appears once you enter a price.
                     </p>
                   ) : (
                     <div className="relative">
@@ -612,7 +612,7 @@ export function TripOptimizerView() {
                   <div className="space-y-5 rounded-2xl border border-navy/10 bg-slate-50 p-4">
                     <div>
                       <label htmlFor="points-required" className={`mb-1.5 block ${LABEL}`}>
-                        Award price in points
+                        Price in points
                       </label>
                       <input
                         id="points-required"
@@ -654,16 +654,16 @@ export function TripOptimizerView() {
 
                     <div>
                       <label htmlFor="award-fees" className={`mb-1.5 block ${LABEL}`}>
-                        Taxes and fees on the award
+                        Taxes and fees when paying with points
                       </label>
                       {money('award-fees', awardCashFees, setAwardCashFees)}
                       <p className="mt-1.5 text-xs text-navy-950/50">
                         Cash still payable when booking with points. Usually small, though some
-                        airlines add large surcharges. Portal prices already include taxes.
+                        airlines add large surcharges. Prices on a card's travel site already include taxes.
                       </p>
                       {tripCashPrice > 0 && awardCashFees >= tripCashPrice && (
                         <p className="mt-1.5 text-xs font-medium text-amber" role="status">
-                          These fees are at least the trip's cash price, so this award saves nothing over paying cash.
+                          These fees are at least the trip's cash price, so using points saves nothing over paying cash.
                         </p>
                       )}
                     </div>
@@ -701,7 +701,7 @@ export function TripOptimizerView() {
 
             {!generalMode && (
               <section className={`${CARD_SURFACE} p-6`}>
-                <StepHeading step={ownsChase ? 3 : 2} title="Your cash position (optional)">
+                <StepHeading step={ownsChase ? 3 : 2} title="Your cash (optional)">
                   Add it to check whether paying cash would leave you stretched. Without it, the
                   recommendation is on value alone.
                 </StepHeading>

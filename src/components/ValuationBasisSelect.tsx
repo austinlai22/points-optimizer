@@ -15,11 +15,11 @@ interface ValuationBasisSelectProps {
 // precision. Kept in the same floor -> ceiling order as Portfolio's range,
 // so the control reads as "pick a point on that spectrum."
 const OPTIONS: { value: ValuationBasis; label: string; sublabel: string }[] = [
-  { value: 'cashBack', label: 'Cash-back floor', sublabel: 'If cashed out' },
-  { value: 'guaranteed', label: 'Guaranteed travel', sublabel: 'Any trip, today' },
+  { value: 'cashBack', label: 'Cash value', sublabel: 'If cashed out' },
+  { value: 'guaranteed', label: 'Travel value', sublabel: 'Any trip, today' },
   // The only one of the three that isn't a published rate, hence "potential"
   // and the "our estimate" sublabel — the wording is the disclosure.
-  { value: 'transfer', label: 'Potential transfer value', sublabel: 'Our estimate' },
+  { value: 'transfer', label: 'Transfer estimate', sublabel: 'Our estimate' },
 ];
 
 // Every basis carries a note, including the default. Leaving the default's
@@ -33,9 +33,9 @@ const BASIS_NOTES: Record<ValuationBasis, string> = {
   cashBack:
     'What the points would pay out as cash, with no travel booking required. The most conservative measure.',
   guaranteed:
-    "What the points buy through your bank's travel portal, for any trip, without searching for award seats.",
+    "What the points buy on your card's travel site, for any trip, without hunting for seats you can book with points.",
   transfer:
-    "This app's estimate of the extra value from transferring to airline and hotel partners. Not a published rate, so portal bookings will look like losses here.",
+    "This app's estimate of the extra value from moving points to an airline or hotel. No bank publishes it, so bookings on a card's travel site look like losses here.",
 };
 
 export function ValuationBasisSelect({ onDark = false }: ValuationBasisSelectProps) {

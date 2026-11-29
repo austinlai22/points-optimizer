@@ -52,7 +52,7 @@ export function Privacy() {
             delete them, clear your browser's site data for pointcompass.vercel.app.
           </p>
           <p>
-            Trip links you copy contain the trip's price and award details. They never contain your
+            Trip links you copy contain the trip's cash and points prices. They never contain your
             balances or cash figures.
           </p>
           <p>
@@ -118,9 +118,9 @@ export function Privacy() {
             To learn whether PointCompass is useful, it counts page views (through Vercel Web
             Analytics), visits and where they came from as one word (such as “search”, “reddit” or
             a link's own campaign tag, never the page or link itself), trips started, recommendations
-            shown, which kind they were and whether a cash position was given, value checks shown
+            shown, which kind they were and whether cash details were given, value checks shown
             to people with no cards saved, Chase Travel price checks, trips saved, comparisons made, questions asked of the assistant and other uses of
-            the AI features, shared price reports, and calls from AI assistants using the agent tool.
+            the AI features, shared price reports, and calls from AI assistants using the Claude connector.
             None of these include anything you typed, and a saved trip's name or details are never
             counted or sent.
           </p>
@@ -140,7 +140,7 @@ export function Privacy() {
           </div>
         </Block>
 
-        <Block title="AI assistants (agent tool)">
+        <Block title="AI assistants (Claude connector)">
           <p>
             If you add PointCompass to an AI assistant, the assistant sends it trip prices and
             balances to work out a recommendation. Nothing it sends is stored: each request is

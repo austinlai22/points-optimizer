@@ -166,13 +166,13 @@ export function BreakevenScale({
     );
   };
   return (
-    <div ref={ref} role="img" aria-label={`Chase Travel breakeven of ${formatPoints(breakevenPoints)} points, against a standard price of ${formatPoints(standardPoints)} points`} className="relative mx-2 h-24">
+    <div ref={ref} role="img" aria-label={`Most worth paying in Chase Travel: ${formatPoints(breakevenPoints)} points, against a standard price of ${formatPoints(standardPoints)} points`} className="relative mx-2 h-24">
       <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2">
         <div className={`h-2 rounded-full ${c.track}`}>
           <div className={`h-full rounded-full bg-teal/70 ${FILL}`} style={{ width: inView ? pct(breakevenPoints) : '0%' }} />
         </div>
       </div>
-      {marker(breakevenPoints, 'breakeven', 'bg-teal', 'above')}
+      {marker(breakevenPoints, 'most to pay', 'bg-teal', 'above')}
       {marker(standardPoints, 'standard price', tone === 'dark' ? 'bg-slate-50' : 'bg-navy', 'below')}
       {pastedPoints ? marker(pastedPoints, 'your price', 'bg-amber', 'above') : null}
     </div>

@@ -9,7 +9,7 @@ import { BreakevenScale, RunwayMeter, ValueBars } from './visuals/Charts';
 function optionLabel(option: PointsOption): string {
   if (option.kind === 'transfer') return `Transfer to ${option.partner!.name}`;
   if (option.kind === 'chaseTravel') return option.isEstimate ? 'Chase Travel (estimate)' : 'Chase Travel';
-  return `${ISSUER_LABELS[option.issuer]} travel portal`;
+  return `${ISSUER_LABELS[option.issuer]} travel site`;
 }
 
 function boostRange(result: VerdictResult): string {
@@ -83,7 +83,7 @@ export function VerdictCard({
             <RunwayMeter tone="dark" payCash={result.runway.payCash} usePoints={result.runway.usePoints} />
           ) : (
             <p className="text-sm leading-relaxed text-slate-50/60">
-              Optional. Add your cash position to check whether paying cash would leave you
+              Optional. Add your cash details to check whether paying cash would leave you
               stretched. This recommendation is on value alone.
             </p>
           )}
