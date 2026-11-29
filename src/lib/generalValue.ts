@@ -1,4 +1,5 @@
 import verdictConfig from '../data/verdict-config.json';
+import transferPartnersData from '../data/transferPartners.json';
 import type { TransferPartner } from '../types';
 
 // For someone who hasn't added any cards: how good a use of points an award
@@ -74,4 +75,13 @@ export function generalValueCheck(input: {
   const centsPerPoint = Math.round(((cashReplaced * 100) / pointsRequired) * 100) / 100;
   const notOneToOne = Object.values(partner.ratiosByIssuer).some((ratio) => ratio !== 1);
   return { centsPerPoint, band: bandFor(centsPerPoint), notOneToOne, cashReplaced };
+}
+
+const transferPartners = transferPartnersData as TransferPartner[];
+
+// The value check for a trip as entered (Check a trip or a saved trip), for
+// places that show trips when no cards are saved.
+export function generalValueForTrip(trip: { tripCashPrice: number; selectedPartnerId: string; pointsRequired: number; awardCashFees: number }): GeneralValueResult | null {
+  const partner = transferPartners.find((p) => p.id === trip.selectedPartnerId) ?? null;
+  return generalValueCheck({ tripCashPrice: trip.tripCashPrice, partner, pointsRequired: trip.pointsRequired, awardCashFees: trip.awardCashFees });
 }

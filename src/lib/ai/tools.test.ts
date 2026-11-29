@@ -146,3 +146,45 @@ describe("the assistant's replies", () => {
     expect(parseAiReply({ type: 'answer', text: 'Pay cash.', options: 'nope' })).toEqual({ type: 'answer', text: 'Pay cash.' });
   });
 });
+
+describe("the assistant's tools with no cards saved", () => {
+  const noCards = (savedTrips: SavedTrip[] = []): ToolContext => ({
+    trip: { ownedCards: [], balances: {}, basis: 'guaranteed', cash: { available: '', leftover: '', spend: '' }, chase: EMPTY_CHASE_INPUTS },
+    savedTrips,
+    currentTrip: trip(700, { selectedPartnerId: 'united', pointsRequired: 30000, awardCashFees: 50 }),
+  });
+  const saved = (name: string, inputs: TripInputs): SavedTrip => ({ id: name, name, inputs, savedOn: '2026-11-29', snapshot: null }) as SavedTrip;
+
+  it('give the value check instead of "Pay cash"', () => {
+    const result = runTool('current_trip', {}, noCards()) as Record<string, unknown>;
+    expect(result).toMatchObject({ no_cards_added: true, value_check: { rating: 'Good use of points', cents_per_point: 2.17 } });
+    expect(JSON.stringify(result)).not.toMatch(/"recommendation"/);
+    const checked = runTool('check_trip', { trip_cash_price_usd: 300, program: 'hilton', award_points: 60000 }, noCards()) as { value_check: { rating: string; caveat?: string } };
+    expect(checked.value_check.rating).toBe('Poor use of points');
+    expect(checked.value_check.caveat).toMatch(/1 card point becomes 1 Hilton Honors point/);
+  });
+
+  it('say what is missing when there is no points price to rate', () => {
+    const result = runTool('check_trip', { trip_cash_price_usd: 300 }, noCards()) as Record<string, unknown>;
+    expect(result).toMatchObject({ no_cards_added: true, value_check: null });
+    expect(result.needs).toMatch(/points price/);
+  });
+
+  it('rate saved trips, and decline to plan points there are none of', () => {
+    const ctx = noCards([saved('Lisbon', trip(700, { selectedPartnerId: 'united', pointsRequired: 30000 })), saved('Paris', trip(500))]);
+    const list = runTool('list_saved_trips', {}, ctx) as { no_cards_added: boolean; saved_trips: { name: string; value_check: unknown }[] };
+    expect(list.no_cards_added).toBe(true);
+    expect(list.saved_trips).toEqual([
+      expect.objectContaining({ name: 'Lisbon', value_check: { rating: 'Good use of points', cents_per_point: 2.33 } }),
+      expect.objectContaining({ name: 'Paris', value_check: null }),
+    ]);
+    expect(runTool('plan_points', {}, ctx)).toMatchObject({ error: expect.stringMatching(/haven't added any cards/) });
+  });
+
+  it('run a what-if only with cards to add, and compare it with the value check', () => {
+    expect(runTool('what_if', { extra_points: { chase: 50000 } }, noCards())).toMatchObject({ error: expect.stringMatching(/add_cards/) });
+    const r = runTool('what_if', { add_cards: ['csr'], extra_points: { chase: 50000 } }, noCards()) as Record<string, { no_cards_added?: boolean; recommendation?: string }>;
+    expect(r.now.no_cards_added).toBe(true);
+    expect(r.what_if.recommendation).toBe('Transfer points');
+  });
+});

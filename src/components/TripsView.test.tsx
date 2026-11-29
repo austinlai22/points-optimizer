@@ -253,6 +253,7 @@ describe('comparing saved trips', () => {
       ]),
     );
     visit('/trips');
+    expect(card('Saved elsewhere')).toHaveTextContent('Transfer points (when saved)');
     fireEvent.click(card('Saved elsewhere'));
     expect(compareSection().getByText('Transfer points')).toBeInTheDocument();
     expect(compareSection().getByText(/as recommended when saved/i)).toBeInTheDocument();
@@ -384,3 +385,36 @@ describe('editing a saved trip', () => {
   });
 });
 
+
+describe('My trips with no cards saved', () => {
+  beforeEach(() => {
+    localStorage.setItem('cco:ownership', JSON.stringify({}));
+    localStorage.setItem('cco:balances', JSON.stringify({}));
+  });
+
+  it('rates each trip by its points price instead of saying "Pay cash", and points to Portfolio', () => {
+    saveTrip('Lisbon', trip(700, { selectedPartnerId: 'united', pointsRequired: 30000, awardCashFees: 50 }));
+    saveTrip('Paris', trip(500));
+    visit('/trips');
+    expect(screen.getByText(/these trips show a general value check, not a recommendation/i)).toBeInTheDocument();
+    expect(card('Lisbon')).toHaveTextContent('Good use of points');
+    expect(card('Lisbon')).toHaveTextContent('2.17¢');
+    expect(card('Paris')).toHaveTextContent('Add a points price to rate it');
+    expect(card('Lisbon')).not.toHaveTextContent('Pay cash');
+  });
+
+  it('labels the comparison row as a value check, and asks for cards before planning points', () => {
+    saveTrip('Lisbon', trip(700, { selectedPartnerId: 'united', pointsRequired: 30000, awardCashFees: 50 }));
+    saveTrip('Rome', trip(300, { selectedPartnerId: 'hyatt', pointsRequired: 25000 }));
+    visit('/trips');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Compare Lisbon' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Compare Rome' }));
+    expect(compareSection().getByText('Value check')).toBeInTheDocument();
+    expect(compareSection().getByText('Good use of points')).toBeInTheDocument();
+    expect(compareSection().getByText('Fair use of points')).toBeInTheDocument();
+    expect(compareSection().queryByText('Pay cash')).toBeNull();
+    expect(compareSection().getByText(/rated from each trip’s own prices/i)).toBeInTheDocument();
+    const plan = within(screen.getByRole('heading', { name: 'Plan your points' }).closest('section')!);
+    expect(plan.getByText(/once you add your cards and points in/i)).toBeInTheDocument();
+  });
+});

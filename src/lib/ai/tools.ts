@@ -9,6 +9,7 @@ import { ISSUER_LABELS } from '../../utils/issuers';
 import { formatUSD, formatUSDExact } from '../../utils/format';
 import type { Issuer, TransferPartner } from '../../types';
 import { sanitizeParsedTrip, type ParsedTrip } from './protocol';
+import { BAND_LABELS, bandReason, generalValueForTrip, notOneToOneNote } from '../generalValue';
 
 // The assistant's tools, run in the browser against the person's own cards,
 // balances and saved trips. Only their results go to the AI, and those are
@@ -84,16 +85,49 @@ function describeForAi(o: PointsOption) {
 // A recommendation as the AI may see it. The engine's own reason sentence is
 // left out because it can quote cash figures; whether cash was a factor is
 // given as a word instead.
+const tripForAi = (trip: TripInputs) => ({
+  cash_price_usd: trip.tripCashPrice,
+  program: trip.selectedPartnerId ? partnerName(trip.selectedPartnerId) : null,
+  award_points: trip.pointsRequired || null,
+  award_taxes_usd: trip.awardCashFees || null,
+  chase_travel_points: trip.chaseTravelPoints || null,
+});
+
+const NO_CARDS_NOTE =
+  "They haven't added any cards in Portfolio, so there is no recommendation for them, only a general value check of the points price. Give the rating and what it means, don't present it as advice for them, and suggest adding their cards in Portfolio for a recommendation.";
+
+// With no cards saved: the value check the page shows, not a recommendation.
+export function valueCheckResult(trip: TripInputs) {
+  const check = generalValueForTrip(trip);
+  const program = trip.selectedPartnerId ? partnerName(trip.selectedPartnerId) : null;
+  return {
+    no_cards_added: true,
+    note: NO_CARDS_NOTE,
+    trip: tripForAi(trip),
+    value_check: check
+      ? {
+          rating: BAND_LABELS[check.band],
+          cents_per_point: round(check.centsPerPoint),
+          meaning: bandReason(check.band),
+          caveat: check.notOneToOne && program ? notOneToOneNote(program) : undefined,
+        }
+      : null,
+    needs: check ? undefined : 'An airline or hotel program and its points price, to rate the trip.',
+  };
+}
+
+const hasNoCards = (ctx: ToolContext) => ctx.trip.ownedCards.length === 0;
+
+// What a trip's tools return: the recommendation, or with no cards saved,
+// the value check.
+function resultFor(trip: TripInputs, ctx: ToolContext) {
+  return hasNoCards(ctx) ? valueCheckResult(trip) : shareableResult(trip, evaluateTrip(trip, ctx.trip));
+}
+
 export function shareableResult(trip: TripInputs, v: TripVerdict | null) {
   if (!v) return { error: 'Add a trip cash price to get a recommendation.' };
   return {
-    trip: {
-      cash_price_usd: trip.tripCashPrice,
-      program: trip.selectedPartnerId ? partnerName(trip.selectedPartnerId) : null,
-      award_points: trip.pointsRequired || null,
-      award_taxes_usd: trip.awardCashFees || null,
-      chase_travel_points: trip.chaseTravelPoints || null,
-    },
+    trip: tripForAi(trip),
     recommendation: verdictHeadline(v),
     cash_check: !v.cashConsidered ? 'cash position not given' : v.runway.payCash.strained ? 'paying cash would leave them stretched' : 'paying cash is affordable',
     options: v.options.slice(0, 4).map(describeForAi),
@@ -110,7 +144,8 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
   switch (name) {
     case 'check_trip': {
       const trip = tripFromParsed(sanitizeParsedTrip(args));
-      return shareableResult(trip, evaluateTrip(trip, ctx.trip));
+      if (!(trip.tripCashPrice > 0)) return { error: 'Needs the trip cash price. Ask for it.' };
+      return resultFor(trip, ctx);
     }
     case 'propose_trip': {
       if (!ctx.reachablePrograms || !ctx.proposals) return { error: 'The trip form is on Check a trip, not this page.' };
@@ -127,7 +162,7 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
       // One trip suggestion at a time: a newer one replaces the last.
       const others = ctx.proposals.filter((p) => p.kind !== 'trip');
       ctx.proposals.splice(0, ctx.proposals.length, ...others, { kind: 'trip', trip, summary: describeTrip(trip), basedOn: basedOn(args.based_on) });
-      return { proposed: true, waiting_for: 'the person to tap Apply', would_show: shareableResult(trip, evaluateTrip(trip, ctx.trip)) };
+      return { proposed: true, waiting_for: 'the person to tap Apply', would_show: resultFor(trip, ctx) };
     }
     case 'propose_save_trip': {
       if (!ctx.proposals) return { error: 'Trips can only be saved from Check a trip.' };
@@ -153,9 +188,27 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
     }
     case 'current_trip': {
       if (!ctx.currentTrip || !(ctx.currentTrip.tripCashPrice > 0)) return { error: 'No trip is in the form yet.' };
-      return shareableResult(ctx.currentTrip, evaluateTrip(ctx.currentTrip, ctx.trip));
+      return resultFor(ctx.currentTrip, ctx);
     }
     case 'list_saved_trips':
+      if (hasNoCards(ctx)) {
+        return {
+          no_cards_added: true,
+          note: NO_CARDS_NOTE,
+          saved_trips: ctx.savedTrips.map((t) => {
+            const check = generalValueForTrip(t.inputs);
+            return {
+              name: t.name,
+              cash_price_usd: t.inputs.tripCashPrice,
+              program: t.inputs.selectedPartnerId ? partnerName(t.inputs.selectedPartnerId) : null,
+              award_points: t.inputs.pointsRequired || null,
+              value_check: check ? { rating: BAND_LABELS[check.band], cents_per_point: round(check.centsPerPoint) } : null,
+              // A recommendation made when it was saved, with cards since removed.
+              recommended_when_saved: t.snapshot?.option ? t.snapshot.headline : undefined,
+            };
+          }),
+        };
+      }
       return {
         saved_trips: ctx.savedTrips.map((t) => {
           const v = evaluateTrip(t.inputs, ctx.trip);
@@ -171,6 +224,7 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
       };
     case 'plan_points': {
       if (ctx.savedTrips.length === 0) return { error: 'There are no saved trips yet.' };
+      if (hasNoCards(ctx)) return { error: "They haven't added any cards in Portfolio, so there are no points to plan with. Suggest adding their cards there." };
       const verdicts = new Map(ctx.savedTrips.map((t) => [t.id, evaluateTrip(t.inputs, ctx.trip)]));
       const balances: Partial<Record<Issuer, number>> = {};
       for (const c of ctx.trip.ownedCards) balances[c.issuer] = (balances[c.issuer] ?? 0) + (ctx.trip.balances[c.id] ?? 0);
@@ -198,6 +252,14 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
       const w: WhatIf = { addCards: ids(args.add_cards), removeCards: ids(args.remove_cards), extraPoints: extra };
       if (isNoWhatIf(w)) return { error: 'Give cards to add or remove, or points to add, using the ids listed.' };
       const r = runWhatIf(ctx.currentTrip, ctx.trip, w);
+      if (hasNoCards(ctx)) {
+        if (w.addCards.length === 0) return { error: "They haven't added any cards in Portfolio, so a what-if needs cards to add (add_cards)." };
+        return {
+          now: valueCheckResult(ctx.currentTrip),
+          what_if: shareableResult(ctx.currentTrip, r.whatIf),
+          notes: [...r.notes, 'With no cards today there is only a value check now, so the what-if is the first recommendation, not a change from one.'],
+        };
+      }
       return {
         now: shareableResult(ctx.currentTrip, r.now),
         what_if: shareableResult(ctx.currentTrip, r.whatIf),

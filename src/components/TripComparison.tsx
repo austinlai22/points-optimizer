@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatCents, verdictHeadline } from '../lib/verdict';
+import { BAND_LABELS, generalValueForTrip } from '../lib/generalValue';
 import type { VerdictResult } from '../lib/verdict/types';
 import type { Issuer } from '../types';
 import { MAX_COMPARE, describePointsOption, removeFromCompare, savingsVsCash, valueFromInputs, type SavedTrip } from '../lib/trips';
@@ -45,7 +46,16 @@ interface Column {
 // the one saved with the trip; else value from the trip's own prices. The
 // verdict's own bestOption is empty when it says to pay cash, so the best
 // option is taken from the full list, to show what points would get.
-function columnFor(trip: SavedTrip, verdict: VerdictResult | null, heldIssuers: Issuer[]): Column {
+function columnFor(trip: SavedTrip, verdict: VerdictResult | null, heldIssuers: Issuer[], noCards: boolean): Column {
+  // No cards saved: the recommendation saved with the trip when it had one
+  // (below), otherwise the value check from the trip's own prices, never
+  // the "Pay cash" an empty Portfolio gives.
+  if (noCards && !trip.snapshot?.option) {
+    const check = generalValueForTrip(trip.inputs);
+    const entered = valueFromInputs(trip.inputs, []);
+    const option = entered ? { ...entered, benchmarkRatio: null, benchmarkCents: null, equivalentPoints: entered.pointsUsed } : null;
+    return { trip, headline: check ? BAND_LABELS[check.band] : null, option, source: option ? 'entered' : 'none' };
+  }
   const best = verdict?.options[0];
   if (verdict && best) {
     return {
@@ -108,14 +118,16 @@ export function TripComparison({
   heldIssuers,
   dragOver,
   onOpen,
+  noCards = false,
 }: {
   trips: SavedTrip[];
   verdicts: Map<string, VerdictResult | null>;
   heldIssuers: Issuer[];
   dragOver: boolean;
   onOpen: (trip: SavedTrip) => void;
+  noCards?: boolean;
 }) {
-  const columns = trips.map((trip) => columnFor(trip, verdicts.get(trip.id) ?? null, heldIssuers));
+  const columns = trips.map((trip) => columnFor(trip, verdicts.get(trip.id) ?? null, heldIssuers, noCards));
 
   // Value is judged against each currency's usual value when every column
   // knows it, so different banks' points compare fairly; otherwise on the
@@ -205,13 +217,13 @@ export function TripComparison({
                   dragOver ? 'border-navy bg-navy/5 text-navy-950' : 'border-navy/15 text-navy-950/45'
                 }`}
               >
-                Drag or click a trip to add it
+                Drag or select a trip to add it
                 <br />({slots} more)
               </div>
             </div>
           )}
 
-          {row('Recommendation', (c) =>
+          {row(noCards ? 'Value check' : 'Recommendation', (c) =>
             c.headline ? (
               <>
                 <span className="rounded-full bg-gradient-to-br from-navy-950 to-navy px-4 py-2 font-display text-sm font-semibold text-slate-50">
@@ -299,7 +311,9 @@ export function TripComparison({
         </div>
       </div>
       <p className="border-t border-navy/10 px-4 py-3 text-center text-xs text-navy-950/50 sm:px-8">
-        Worked out with your current cards, balances and cash details, so a trip saved weeks ago reflects today’s numbers.
+        {noCards
+          ? 'Rated from each trip’s own prices. Add your cards in Portfolio for a recommendation for each trip.'
+          : 'Worked out with your current cards, balances and cash details, so a trip saved weeks ago reflects today’s numbers.'}
       </p>
     </div>
   );

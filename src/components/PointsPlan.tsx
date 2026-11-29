@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { balancesByIssuer, planPoints } from '../lib/planPoints';
 import { describePointsOption, type SavedTrip } from '../lib/trips';
 import type { VerdictResult } from '../lib/verdict/types';
-import { CARD_SURFACE } from '../styles/constants';
+import { linkHandler } from '../lib/router';
+import { CARD_SURFACE, FOCUS_RING } from '../styles/constants';
 import type { CardConfig, Issuer } from '../types';
 import { formatPoints, formatUSDExact } from '../utils/format';
 import { ISSUER_LABELS } from '../utils/issuers';
@@ -24,6 +25,23 @@ export function PointsPlan({
   const held = useMemo(() => balancesByIssuer(ownedCards, balances), [ownedCards, balances]);
   const plan = useMemo(() => planPoints(trips, verdicts, held), [trips, verdicts, held]);
   if (trips.length < 2) return null;
+  // No cards saved: there are no points to plan with.
+  if (ownedCards.length === 0) {
+    return (
+      <section aria-labelledby="plan-heading" className="mt-10">
+        <h2 id="plan-heading" className="font-display text-xl font-medium text-navy-950">
+          Plan your points
+        </h2>
+        <p className="mt-1 text-sm text-navy-950/55">
+          Once you add your cards and points in{' '}
+          <a href="/portfolio" onClick={linkHandler('/portfolio')} className={`rounded font-medium text-navy underline underline-offset-2 ${FOCUS_RING}`}>
+            Portfolio
+          </a>
+          , this shows which saved trips to use your points on, without spending more than you have.
+        </p>
+      </section>
+    );
+  }
 
   const usedBanks = Object.keys(plan.pointsUsed) as Issuer[];
 

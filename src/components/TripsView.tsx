@@ -1,7 +1,8 @@
 import { useMemo, useState, type DragEvent, type MouseEvent } from 'react';
 import cardsData from '../data/cards.json';
 import { useCardBalances } from '../context/CardBalancesContext';
-import { verdictHeadline } from '../lib/verdict';
+import { formatCents, verdictHeadline } from '../lib/verdict';
+import { BAND_LABELS, generalValueForTrip, type GeneralValueResult } from '../lib/generalValue';
 import type { VerdictResult } from '../lib/verdict/types';
 import { linkHandler } from '../lib/router';
 import {
@@ -77,6 +78,8 @@ function CheckIcon() {
 interface TripCardProps {
   trip: SavedTrip;
   verdict: VerdictResult | null;
+  // Set when no cards are saved: the value check replaces the recommendation.
+  valueCheck?: GeneralValueResult | null;
   selected: boolean;
   onToggle: () => void;
   onOpen: () => void;
@@ -84,7 +87,7 @@ interface TripCardProps {
 
 // A saved trip. Clicking anywhere on it (other than its buttons) adds it to or
 // removes it from the comparison; it can also be dragged there.
-function TripCard({ trip, verdict, selected, onToggle, onOpen }: TripCardProps) {
+function TripCard({ trip, verdict, valueCheck, selected, onToggle, onOpen }: TripCardProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const { inputs } = trip;
   const program = inputs.selectedPartnerId ? partnerName(inputs.selectedPartnerId) : null;
@@ -150,7 +153,23 @@ function TripCard({ trip, verdict, selected, onToggle, onOpen }: TripCardProps) 
       </dl>
 
       <p className="mt-4 text-sm font-medium text-navy-950">
-        {verdict ? verdictHeadline(verdict) : <span className="font-normal text-navy-950/45">No recommendation yet</span>}
+        {valueCheck !== undefined && trip.snapshot?.option ? (
+          <>
+            {trip.snapshot.headline} <span className="font-normal text-navy-950/45">(when saved)</span>
+          </>
+        ) : valueCheck !== undefined ? (
+          valueCheck ? (
+            <>
+              {BAND_LABELS[valueCheck.band]} <span className="font-mono font-normal text-navy-950/55">{formatCents(valueCheck.centsPerPoint)}</span>
+            </>
+          ) : (
+            <span className="font-normal text-navy-950/45">Add a points price to rate it</span>
+          )
+        ) : verdict ? (
+          verdictHeadline(verdict)
+        ) : (
+          <span className="font-normal text-navy-950/45">No recommendation yet</span>
+        )}
       </p>
 
       <div className="mt-4 flex items-center gap-1 border-t border-navy/10 pt-3 text-sm">
@@ -228,8 +247,11 @@ export function TripsView() {
       ),
     [trips, ownedCards, balances, basis, cashInputs, chaseInputs],
   );
+  // No cards saved: each trip gets the value check instead of a recommendation.
+  const noCards = ownedCards.length === 0;
+  const valueChecks = useMemo(() => (noCards ? new Map(trips.map((t) => [t.id, generalValueForTrip(t.inputs)])) : null), [noCards, trips]);
   const compared = compareIds.map((id) => trips.find((t) => t.id === id)!).filter(Boolean);
-  const cashMissing = trips.some((t) => verdicts.get(t.id)?.cashConsidered === false);
+  const cashMissing = !noCards && trips.some((t) => verdicts.get(t.id)?.cashConsidered === false);
 
   const add = (id: string) => {
     const before = compareIds.length;
@@ -295,13 +317,29 @@ export function TripsView() {
           </div>
         ) : (
           <>
+            {noCards && (
+              <div className="mb-8 rounded-2xl border border-amber/30 bg-amber/5 px-5 py-4">
+                <p className="text-sm text-navy-950/75">
+                  You haven't added any cards yet, so these trips show a general value check, not a
+                  recommendation. Add your cards and points in Portfolio to get an answer for each trip
+                  based on what you hold.
+                </p>
+                <a
+                  href="/portfolio"
+                  onClick={linkHandler('/portfolio')}
+                  className={`mt-2 inline-block rounded text-sm font-medium text-navy underline underline-offset-2 ${FOCUS_RING}`}
+                >
+                  Go to Portfolio
+                </a>
+              </div>
+            )}
             <section aria-labelledby="saved-heading">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <h2 id="saved-heading" className="font-display text-xl font-medium text-navy-950">
                   Saved trips <span className="font-mono text-base text-navy-950/40">{trips.length}</span>
                 </h2>
                 <div className="flex items-center gap-4">
-                  <p className="hidden text-sm text-navy-950/50 lg:block">Click a trip or drag it into the comparison.</p>
+                  <p className="hidden text-sm text-navy-950/50 lg:block">Select a trip or drag it into the comparison.</p>
                   <button
                     type="button"
                     onClick={copyForClaude}
@@ -319,6 +357,7 @@ export function TripsView() {
                     key={trip.id}
                     trip={trip}
                     verdict={verdicts.get(trip.id) ?? null}
+                    valueCheck={valueChecks ? (valueChecks.get(trip.id) ?? null) : undefined}
                     selected={compareIds.includes(trip.id)}
                     onToggle={() => toggle(trip.id)}
                     onOpen={() => requestOpen(trip)}
@@ -364,7 +403,7 @@ export function TripsView() {
                   </p>
                 </div>
               ) : (
-                <TripComparison trips={compared} verdicts={verdicts} heldIssuers={heldIssuers} dragOver={dragOver} onOpen={requestOpen} />
+                <TripComparison trips={compared} verdicts={verdicts} heldIssuers={heldIssuers} dragOver={dragOver} onOpen={requestOpen} noCards={noCards} />
               )}
             </section>
             <PointsPlan trips={trips} verdicts={verdicts} ownedCards={ownedCards} balances={balances} />
