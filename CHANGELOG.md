@@ -20,6 +20,13 @@ _None yet. Format:_
 - **Bulk import** of your own Chase Travel price entries (`npm run import-reports`), checked with the website's rules and marked `source = admin`; every report now records whether a visitor or an admin entered it.
 - **Experiment kit** in `experiment/`: 15 objective questions with engine-computed answers, a results template, run and scoring rules, and a summary script.
 - **Usage tracking**: page views via Vercel Web Analytics; trip checks, active and returning users, price checks and reports counted in Upstash. Your own browser is excluded via `/?internal=1`; visitors can opt out on the privacy page. Read with `npm run stats`; no public stats page.
+- **My trips** (`/trips`): save trips, compare up to 5 side by side, and plan points across them (which to book with points and which with cash, within each bank's balance). Uses only the verdict engine's own answers.
+- **Describe your trip**: type a trip in plain words to fill in the form. Read by Chrome's built-in AI when it is already on the device, else Gemini, else a plain text reader with no AI. It then shows what it read and flags anything that looks off.
+- **Ask PointCompass**: a chat on Check a trip, backed by Gemini's free tier through `/api/ai`. Its tools run in the browser on the verdict engine and send back results without balances or cash amounts. Changes are suggested as Apply / Dismiss cards and never made by the assistant itself. A what-if tool re-runs a trip with other cards or more points. Hidden when the server has no `GEMINI_API_KEY`.
+- **`/api/ai` limits**: a model chain (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`; set with `GEMINI_MODEL`), 60 calls an hour per sender, and `AI_DAILY_LIMIT` (400 by default) a day across everyone. Nothing sent is stored or logged.
+- **Back to the app from Claude**: the connector's `recommend_payment` returns `open_in_app`, a link that opens the trip in PointCompass. "Copy my trips for Claude" on My trips goes the other way. Both carry prices only, after the `#`.
+- **More usage counts**: visits by source (the link's `utm_source` tag, or else the kind of site that sent it), trips started, trips saved and compared, assistant questions and AI calls, and the share of new users who check a trip again within 30 days. `npm run stats` now shows these as a weekly funnel, visits by source and a comeback table.
+- **Plainer copy** on every page: no slogans, fragments or overclaims.
 
 ## 2.1.0 (October 2026)
 

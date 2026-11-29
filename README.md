@@ -20,15 +20,22 @@ Each verdict comes with a one-line reason, cents per point against the benchmark
 
 **Chase Travel price check**: after a recommendation, enter the points price Chase Travel shows and the recommendation re-checks it. Sharing that price is optional and anonymous (see Privacy).
 
-**For AI assistants** (`/api/mcp`): PointCompass as a remote MCP server, so Claude (or any MCP client) can call five read-only tools: `recommend_payment`, `list_transfer_partners`, `compute_cents_per_point`, `chase_travel_breakeven` and `points_boost_rules`. Same engine and data as the website; every fact carries `source_url` and `verified_on`. See [/agents](https://pointcompass.vercel.app/agents).
+**For AI assistants** (`/api/mcp`): PointCompass as a remote MCP server, so Claude (or any MCP client) can call five read-only tools: `recommend_payment`, `list_transfer_partners`, `compute_cents_per_point`, `chase_travel_breakeven` and `points_boost_rules`. Same engine and data as the website; every fact carries `source_url` and `verified_on`. `recommend_payment` also returns `open_in_app`, a link that opens the trip in PointCompass (after the `#`, with no balances or cash). See [/agents](https://pointcompass.vercel.app/agents).
 
 **Ranked paths**: below the verdict, every way to pay with points (each transfer partner and each portal) ranked by cost.
 
 **Portfolio** (`/portfolio`): what each card's balance is worth, from cash-back floor to guaranteed travel value, with an optional "potential transfer value" estimate.
 
+**My trips** (`/trips`): save trips from Check a trip, compare up to 5 side by side, and plan points: which saved trips to spend points on and which to pay cash for, without spending more of any bank's points than you have. It only chooses between answers the verdict engine already gives. "Copy my trips for Claude" copies the saved trips' prices and programs as text, with a link back to each.
+
+**AI features** (on Check a trip; optional, off unless the server has a Gemini key):
+
+- **Describe your trip**: type a trip in your own words ("60k United miles + $85 taxes") and it fills in the form. It uses the AI built into Chrome when it is already on the device, then Gemini, then a plain text reader with no AI. Afterwards it lists what it read and flags anything that looks off (such as "6k" where "60k" was likely meant). It changes nothing on its own.
+- **Ask PointCompass**: a chat about the trip in the form and your saved trips. Its tools run in your browser on PointCompass's own engine, and it answers only from their results. When it wants to change something (fill in the trip, save it, compare trips), it shows an Apply / Dismiss card. Nothing changes until you tap Apply. A what-if tool re-runs the trip as if you had other cards or more points, without changing your Portfolio.
+
 ## Privacy
 
-On the web, everything you type stays in your browser (`localStorage`); share links carry the trip, never balances or cash figures. Sharing a Chase Travel price is opt-in and stores only the fields listed on the privacy page, for 24 months. Usage is counted anonymously (no inputs), skipped under Do Not Track, and can be switched off on the privacy page. No bank logins, ever. Full details: [/privacy](https://pointcompass.vercel.app/privacy).
+On the web, everything you type stays in your browser (`localStorage`); share links carry the trip, never balances or cash figures. Sharing a Chase Travel price is opt-in and stores only the fields listed on the privacy page, for 24 months. Usage is counted anonymously (no inputs), skipped under Do Not Track, and can be switched off on the privacy page. The AI features send trip details and the results of PointCompass's calculations to Google Gemini, but never balances or cash amounts; nothing sent is stored or logged. No bank logins, ever. Full details: [/privacy](https://pointcompass.vercel.app/privacy).
 
 ## Valuation model
 
@@ -45,14 +52,19 @@ The app's own transparent assumptions, not a claim to match The Points Guy, Nerd
 | `src/lib/verdict/` | The verdict engine: pure functions, no UI, shared by the web app and the server |
 | `src/utils/valuation.ts` | Point valuation and ranked redemption paths |
 | `src/data/` | Cards, transfer partners, Chase Boost rules, verdict thresholds |
-| `src/pages/`, `src/components/` | Landing page, `/app`, `/portfolio`, `/privacy`, and the shared banner and footer |
-| `server/` | Usage counts, price reports, the agent tool (MCP) and the Plaid sandbox (TypeScript source) |
+| `src/lib/trips.ts`, `tripLink.ts` | Saved trips and comparison (in `localStorage`); trips as link parameters, after `#` for links made outside the app |
+| `src/lib/planPoints.ts`, `whatIf.ts` | Plan points across saved trips; re-run a trip with made-up cards or balances |
+| `src/lib/ai/` | The AI features' browser side: `protocol.ts` (prompts and tool list, shared with the server), `tools.ts` (the tools, including `propose_*` and `what_if`), `checks.ts` ("looks off" warnings), `client.ts` (on-device model, then `/api/ai`), `readTrip.ts` (the no-AI text reader), `handoff.ts` ("Copy my trips for Claude") |
+| `src/pages/` | Landing page (`/`), `/privacy`, `/agents` |
+| `src/components/` | `TripOptimizerView` (`/app`, with `DescribeTrip` and `AskPanel`), `PortfolioView` (`/portfolio`), `TripsView` (`/trips`), and the shared header and footer |
+| `server/` | Usage counts (`analytics.ts`, `event/`), price reports, the Gemini endpoint (`ai/`), the agent tool (`mcp/`) and the Plaid sandbox (TypeScript source) |
+| `scripts/` | `stats`, price report import and export, and the `api/` bundler |
 | `experiment/` | Kit for testing AI assistants on points facts, with and without PointCompass |
 | `api/` | The same, bundled for Vercel by `npm run build:api` (generated; committed) |
 
 ## Tech stack
 
-Vite + React 19 + TypeScript + Tailwind CSS v4, routed with a small pushState router. Vercel functions in `api/` (including a remote MCP server built on `@modelcontextprotocol/server`), Upstash Redis (free tier) for usage counts and price reports, and Vercel Web Analytics (Hobby allowance) for page views. Nothing paid. Plaid is sandbox-only, behind `ENABLE_PLAID_SANDBOX`.
+Vite + React 19 + TypeScript + Tailwind CSS v4, routed with a small pushState router. Vercel functions in `api/` (including a remote MCP server built on `@modelcontextprotocol/server`), Upstash Redis (free tier) for usage counts and price reports, and Vercel Web Analytics (Hobby allowance) for page views. The AI features use Google Gemini's free tier through `/api/ai`: models are tried in order (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash` by default; `GEMINI_MODEL` takes a comma-separated list), limited to 60 calls an hour per sender and `AI_DAILY_LIMIT` (400 by default) a day in all. Nothing paid. Plaid is sandbox-only, behind `ENABLE_PLAID_SANDBOX`.
 
 ## Running locally
 
@@ -62,13 +74,15 @@ npm run dev        # start the dev server (the web app needs no env vars)
 npm test           # run the vitest suite
 npm run build      # type-check and produce a production build
 npm run build:api  # rebundle server/ into api/ after changing server code
-npm run stats           # weekly usage totals (needs the database keys in .env.local)
+npm run stats           # weekly funnel, visits by source, 30-day comeback rate and all counts (needs the database keys in .env.local)
 npm run export-reports  # all shared Chase Travel prices as CSV
 npm run import-reports -- price-reports/my-prices.csv   # add your own price entries (see price-reports/README.md)
 npm run experiment:generate   # build the experiment's answer key (kept out of git)
 ```
 
-Add `/?internal=1` to the site address once in your own browser so your visits aren't counted.
+Add `/?internal=1` to the site address once in your own browser so your visits aren't counted. Tag links you share with `?utm_source=` (for example `reddit`, `qr` or `interview`) so `npm run stats` can tell those visits apart; untagged visits are grouped by the kind of site they came from (search, AI assistant, Reddit, direct and so on).
+
+Without `GEMINI_API_KEY`, Ask PointCompass is hidden and Describe your trip uses the browser's AI or the plain text reader.
 
 Environment variables for the functions are listed in [`.env.example`](.env.example); put real values in Vercel, never in the repo.
 
