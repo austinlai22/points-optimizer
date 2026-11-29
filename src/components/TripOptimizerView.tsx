@@ -704,7 +704,7 @@ export function TripOptimizerView() {
             )}
 
             {!generalMode && (
-              <section className={`${CARD_SURFACE} p-6`}>
+              <section id="cash-details" className={`${CARD_SURFACE} scroll-mt-20 p-6`}>
                 <StepHeading step={ownsChase ? 3 : 2} title="Your cash (optional)">
                   Add it to check whether paying cash would leave you stretched. Without it, the
                   recommendation is on value alone.

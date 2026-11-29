@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AiError, chatStep } from '../lib/ai/client';
 import type { ChatMessage } from '../lib/ai/protocol';
 import { runTool, type Proposal, type ToolContext } from '../lib/ai/tools';
+import { NEXT_STEPS, nextStepAfter, starterQuestions, type NextStep, type NextStepId } from '../lib/ai/nextSteps';
+import { linkHandler, scrollToSection } from '../lib/router';
 import { FOCUS_RING, TAP_TARGET } from '../styles/constants';
 import { track } from '../utils/analytics';
 
@@ -29,7 +31,8 @@ const MAX_TOOL_STEPS = 6;
 type Shown =
   | { kind: 'user' | 'tool' | 'error'; text: string }
   | { kind: 'assistant'; text: string; options?: string[] }
-  | { kind: 'proposal'; proposal: Proposal; state: 'open' | 'applied' | 'dismissed'; problem?: string };
+  | { kind: 'proposal'; proposal: Proposal; state: 'open' | 'applied' | 'dismissed'; problem?: string }
+  | { kind: 'next'; step: NextStep };
 
 const APPLY_LABEL: Record<Proposal['kind'], { action: string; done: string }> = {
   trip: { action: 'Apply', done: 'Filled in the form' },
@@ -62,6 +65,8 @@ export function AskPanel({
   // What the person did with suggestions since their last message, so the
   // assistant knows without being told twice.
   const decisionsRef = useRef<string[]>([]);
+  // Next steps already offered in this conversation, so none repeats.
+  const offeredRef = useRef<Set<NextStepId>>(new Set());
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -85,15 +90,19 @@ export function AskPanel({
     let messages: ChatMessage[] = [...transcript, { role: 'user', text: decisions + text.trim() }];
     setShown((s) => [...s, { kind: 'user', text: text.trim() }]);
     const proposals: Proposal[] = [];
+    const results: unknown[] = [];
     try {
       for (let step = 0; step <= MAX_TOOL_STEPS; step++) {
         const reply = await chatStep(messages);
         if (reply.type === 'answer') {
           messages = [...messages, { role: 'model', text: JSON.stringify(reply) }];
+          const next = nextStepAfter(results, toolContext().trip.ownedCards.length > 0, offeredRef.current);
+          if (next) offeredRef.current.add(next.id);
           setShown((s) => [
             ...s,
             { kind: 'assistant', text: reply.text, options: reply.options },
             ...proposals.map((proposal): Shown => ({ kind: 'proposal', proposal, state: 'open' })),
+            ...(next ? [{ kind: 'next', step: next } as Shown] : []),
           ]);
           break;
         }
@@ -105,6 +114,7 @@ export function AskPanel({
           break;
         }
         const result = runTool(reply.tool, reply.args, { ...toolContext(), proposals });
+        results.push(result);
         messages = [
           ...messages,
           { role: 'model', text: JSON.stringify(reply) },
@@ -148,7 +158,7 @@ export function AskPanel({
   // has come after it.
   let lastAnswer: Shown | null = null;
   for (let i = shown.length - 1; i >= 0; i--) {
-    if (shown[i].kind === 'proposal') continue;
+    if (shown[i].kind === 'proposal' || shown[i].kind === 'next') continue;
     lastAnswer = shown[i];
     break;
   }
@@ -162,6 +172,9 @@ export function AskPanel({
   };
 
   if (!open) return null;
+  const startContext = shown.length === 0 ? toolContext() : null;
+  const noCards = startContext !== null && startContext.trip.ownedCards.length === 0;
+  const starters = startContext ? starterQuestions(startContext) : [];
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-navy-950/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -180,8 +193,13 @@ export function AskPanel({
         <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
           {shown.length === 0 && (
             <div className="space-y-2 text-sm text-navy-950/60">
-              <p>Ask about this trip, your saved trips or your points. For example:</p>
-              {['Should I use points for this trip?', 'Which of my saved trips should I spend points on?', 'What if I had 20,000 more Chase points?', 'Set up a $900 trip for 60k United miles plus $85'].map((q) => (
+              {noCards && (
+                <div className="mb-4">
+                  <NextStepCard step={NEXT_STEPS.portfolio} onClose={onClose} />
+                </div>
+              )}
+              <p>{noCards ? 'You can still ask about a trip. For example:' : 'Ask about this trip, your saved trips or your points. For example:'}</p>
+              {starters.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -224,6 +242,8 @@ export function AskPanel({
                   <p className="mt-2 text-xs font-semibold text-navy-950/60">{m.state === 'applied' ? APPLY_LABEL[m.proposal.kind].done : 'Dismissed'}</p>
                 )}
               </div>
+            ) : m.kind === 'next' ? (
+              <NextStepCard key={i} step={m.step} onClose={onClose} />
             ) : m.kind === 'tool' ? (
               <p key={i} className="flex items-center gap-2 text-xs text-navy-950/50">
                 <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
@@ -285,6 +305,39 @@ export function AskPanel({
           </p>
         </form>
       </section>
+    </div>
+  );
+}
+
+// A next step the panel offers on its own: a link to Portfolio, or a jump to
+// the cash details on this page. It closes the panel to show the way.
+function NextStepCard({ step, onClose }: { step: NextStep; onClose: () => void }) {
+  const button = `mt-2.5 inline-flex items-center gap-2 rounded-full bg-teal px-4 text-sm font-semibold text-white hover:bg-teal/90 ${TAP_TARGET} ${FOCUS_RING}`;
+  const arrow = (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+  return (
+    <div role="group" aria-label="Next step" className="mr-8 rounded-2xl border border-teal/30 bg-teal/5 px-4 py-3 text-sm">
+      <p className="text-xs font-semibold uppercase tracking-wide text-teal">Next step</p>
+      <p className="mt-1 text-navy-950">{step.text}</p>
+      {step.id === 'portfolio' ? (
+        <a href="/portfolio" onClick={linkHandler('/portfolio', onClose)} className={button}>
+          {step.action} {arrow}
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            setTimeout(() => scrollToSection('cash-details'), 0);
+          }}
+          className={button}
+        >
+          {step.action} {arrow}
+        </button>
+      )}
     </div>
   );
 }

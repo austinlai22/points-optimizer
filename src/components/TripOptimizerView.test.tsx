@@ -191,7 +191,8 @@ describe('Check a trip with no cards saved', () => {
     type(/^price in points/i, '30000');
     type(/taxes and fees when paying with points/i, '50');
     expect(generalCard().getByRole('heading', { name: 'Good use of points' })).toBeInTheDocument();
-    expect(generalCard().getByText(/2\.17¢/)).toBeInTheDocument();
+    expect(generalCard().getAllByText('2.17¢').length).toBeGreaterThan(0);
+    expect(generalCard().getByText(/per point on this trip/)).toBeInTheDocument();
     expect(generalCard().getByRole('link', { name: /add your cards/i })).toHaveAttribute('href', '/portfolio');
     expect(screen.queryByRole('heading', { name: 'Pay cash' })).toBeNull();
     // Nothing card- or cash-specific is asked for.

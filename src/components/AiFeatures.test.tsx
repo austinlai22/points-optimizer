@@ -201,7 +201,7 @@ describe('asking PointCompass', () => {
       { reply: { type: 'answer', text: 'Got it.' } },
     ];
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(replies.shift()), { status: 200 }));
-    visit('/app');
+    visit('/app?price=900');
     fireEvent.click(await screen.findByRole('button', { name: 'Ask PointCompass' }));
     const panel = within(screen.getByRole('dialog', { name: 'Ask PointCompass' }));
     fireEvent.click(panel.getByRole('button', { name: 'Should I use points for this trip?' }));
@@ -223,6 +223,60 @@ describe('asking PointCompass', () => {
     expect(await screen.findByText(/only match their usual value/)).toBeInTheDocument();
     const first = JSON.parse(String((fetchSpy.mock.calls[0][1] as RequestInit).body));
     expect(first.messages[0].text).toMatch(/^Explain why PointCompass recommends “Pay cash”/);
+    fetchSpy.mockRestore();
+  });
+});
+
+describe('the assistant suggesting next steps', () => {
+  const answerAfter = (tool: string) => [
+    { reply: { type: 'tool', tool, args: {} } },
+    { reply: { type: 'answer', text: 'Here is what I found.' } },
+  ];
+
+  it('with no cards, starts by pointing to Portfolio and fits its examples to that', async () => {
+    localStorage.setItem('cco:ownership', JSON.stringify({}));
+    setServerAiEnabled(true);
+    visit('/app');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask PointCompass' }));
+    const panel = within(screen.getByRole('dialog', { name: 'Ask PointCompass' }));
+    expect(panel.getByRole('link', { name: /go to portfolio/i })).toHaveAttribute('href', '/portfolio');
+    expect(panel.getByRole('button', { name: 'Is 60k United miles for a $900 flight a good use of points?' })).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: /which of my saved trips/i })).toBeNull();
+  });
+
+  it('after a value check with no cards, offers Portfolio as the next step, once', async () => {
+    localStorage.setItem('cco:ownership', JSON.stringify({}));
+    setServerAiEnabled(true);
+    const replies = [...answerAfter('current_trip'), ...answerAfter('current_trip')];
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(replies.shift()), { status: 200 }));
+    visit('/app?price=700&partner=united&points=30000&fees=50');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask PointCompass' }));
+    const panel = within(screen.getByRole('dialog', { name: 'Ask PointCompass' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Is this a good use of points?' }));
+    expect(await panel.findByText('Here is what I found.')).toBeInTheDocument();
+    const steps = () => panel.queryAllByRole('group', { name: 'Next step' });
+    expect(steps()).toHaveLength(1);
+    expect(within(steps()[0]).getByRole('link', { name: /go to portfolio/i })).toBeInTheDocument();
+    // The tool told the assistant there are no cards, never a "Pay cash".
+    const toolResult = JSON.parse(String((fetchSpy.mock.calls[1][1] as RequestInit).body)).messages.at(-1).text as string;
+    expect(toolResult).toMatch(/"no_cards_added":true/);
+    expect(toolResult).not.toMatch(/Pay cash/);
+    fireEvent.change(panel.getByLabelText('Your question'), { target: { value: 'And now?' } });
+    fireEvent.click(panel.getByRole('button', { name: 'Ask' }));
+    await waitFor(() => expect(panel.getAllByText('Here is what I found.')).toHaveLength(2));
+    expect(steps()).toHaveLength(1);
+    fetchSpy.mockRestore();
+  });
+
+  it('with cards but no cash details, offers to add them', async () => {
+    setServerAiEnabled(true);
+    const replies = answerAfter('current_trip');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(replies.shift()), { status: 200 }));
+    visit('/app?price=900');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask PointCompass' }));
+    const panel = within(screen.getByRole('dialog', { name: 'Ask PointCompass' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Should I use points for this trip?' }));
+    expect(await panel.findByRole('button', { name: /add cash details/i })).toBeInTheDocument();
     fetchSpy.mockRestore();
   });
 });

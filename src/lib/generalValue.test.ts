@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import transferPartnersData from '../data/transferPartners.json';
 import type { TransferPartner } from '../types';
-import { bandFor, bandReason, generalValueCheck } from './generalValue';
+import { bandFor, bandReason, generalValueCheck, scalePosition } from './generalValue';
 
 const partners = transferPartnersData as TransferPartner[];
 const partner = (id: string) => partners.find((p) => p.id === id)!;
@@ -49,5 +49,16 @@ describe('bandReason', () => {
   it('names no bank', () => {
     const banks = /chase|capital one|amex|american express|citi|bilt|bank of america|points boost/i;
     for (const band of ['poor', 'fair', 'decent', 'good'] as const) expect(bandReason(band)).not.toMatch(banks);
+  });
+});
+
+describe('scalePosition', () => {
+  it('gives each rating a quarter of the scale and keeps the marker on it', () => {
+    expect(scalePosition(0.5)).toBeCloseTo(12.5);
+    expect(scalePosition(1)).toBeCloseTo(25);
+    expect(scalePosition(1.25)).toBeCloseTo(37.5);
+    expect(scalePosition(2)).toBeCloseTo(75);
+    expect(scalePosition(0)).toBe(2);
+    expect(scalePosition(9)).toBe(98);
   });
 });

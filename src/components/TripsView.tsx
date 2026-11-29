@@ -2,7 +2,8 @@ import { useMemo, useState, type DragEvent, type MouseEvent } from 'react';
 import cardsData from '../data/cards.json';
 import { useCardBalances } from '../context/CardBalancesContext';
 import { formatCents, verdictHeadline } from '../lib/verdict';
-import { BAND_LABELS, generalValueForTrip, type GeneralValueResult } from '../lib/generalValue';
+import { generalValueForTrip, type GeneralValueResult } from '../lib/generalValue';
+import { BandBadge } from './ValueBand';
 import type { VerdictResult } from '../lib/verdict/types';
 import { linkHandler } from '../lib/router';
 import {
@@ -159,9 +160,7 @@ function TripCard({ trip, verdict, valueCheck, selected, onToggle, onOpen }: Tri
           </>
         ) : valueCheck !== undefined ? (
           valueCheck ? (
-            <>
-              {BAND_LABELS[valueCheck.band]} <span className="font-mono font-normal text-navy-950/55">{formatCents(valueCheck.centsPerPoint)}</span>
-            </>
+            <BandBadge band={valueCheck.band} cents={formatCents(valueCheck.centsPerPoint)} />
           ) : (
             <span className="font-normal text-navy-950/45">Add a points price to rate it</span>
           )

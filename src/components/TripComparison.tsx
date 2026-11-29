@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatCents, verdictHeadline } from '../lib/verdict';
-import { BAND_LABELS, generalValueForTrip } from '../lib/generalValue';
+import { BAND_LABELS, generalValueForTrip, type ValueBand } from '../lib/generalValue';
+import { BandBadge } from './ValueBand';
 import type { VerdictResult } from '../lib/verdict/types';
 import type { Issuer } from '../types';
 import { MAX_COMPARE, describePointsOption, removeFromCompare, savingsVsCash, valueFromInputs, type SavedTrip } from '../lib/trips';
@@ -36,6 +37,8 @@ interface ColumnOption {
 interface Column {
   trip: SavedTrip;
   headline: string | null;
+  // The value check's rating, when the headline is one (no cards saved).
+  band?: ValueBand;
   option: ColumnOption | null;
   // Where the figures came from: today's cards, the recommendation saved with
   // the trip, or just the prices entered.
@@ -54,7 +57,7 @@ function columnFor(trip: SavedTrip, verdict: VerdictResult | null, heldIssuers: 
     const check = generalValueForTrip(trip.inputs);
     const entered = valueFromInputs(trip.inputs, []);
     const option = entered ? { ...entered, benchmarkRatio: null, benchmarkCents: null, equivalentPoints: entered.pointsUsed } : null;
-    return { trip, headline: check ? BAND_LABELS[check.band] : null, option, source: option ? 'entered' : 'none' };
+    return { trip, headline: check ? BAND_LABELS[check.band] : null, band: check?.band, option, source: option ? 'entered' : 'none' };
   }
   const best = verdict?.options[0];
   if (verdict && best) {
@@ -224,7 +227,9 @@ export function TripComparison({
           )}
 
           {row(noCards ? 'Value check' : 'Recommendation', (c) =>
-            c.headline ? (
+            c.band ? (
+              <BandBadge band={c.band} />
+            ) : c.headline ? (
               <>
                 <span className="rounded-full bg-gradient-to-br from-navy-950 to-navy px-4 py-2 font-display text-sm font-semibold text-slate-50">
                   {c.headline}

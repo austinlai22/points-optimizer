@@ -85,3 +85,38 @@ export function generalValueForTrip(trip: { tripCashPrice: number; selectedPartn
   const partner = transferPartners.find((p) => p.id === trip.selectedPartnerId) ?? null;
   return generalValueCheck({ tripCashPrice: trip.tripCashPrice, partner, pointsRequired: trip.pointsRequired, awardCashFees: trip.awardCashFees });
 }
+
+// One colour per value-check rating, from red (poor) to teal (good), so the
+// rating reads at a glance. The words always sit beside the colour, so it
+// never relies on colour alone. Text shades are chosen for contrast: darker
+// on white, lighter on the dark answer card.
+export const BAND_COLORS: Record<ValueBand, { onLight: string; onDark: string; fill: string }> = {
+  poor: { onLight: '#B91C1C', onDark: '#FCA5A5', fill: '#EF4444' },
+  fair: { onLight: '#B45309', onDark: '#FCD34D', fill: '#F59E0B' },
+  decent: { onLight: '#4D7C0F', onDark: '#BEF264', fill: '#84CC16' },
+  good: { onLight: '#0F766E', onDark: '#5EEAD4', fill: '#14B8A6' },
+};
+
+export const BAND_SHORT: Record<ValueBand, string> = { poor: 'Poor', fair: 'Fair', decent: 'Decent', good: 'Good' };
+
+// The scale's labels, as "1¢" rather than "1 cent".
+const centsText = (n: number) => `${Number(n.toFixed(2))}¢`;
+
+// Each rating's range in cents, for the scale. The last one is open-ended,
+// so the scale stops at 3¢ and anything above sits at its end.
+export const SCALE: { band: ValueBand; from: number; to: number; range: string }[] = [
+  { band: 'poor', from: 0, to: BANDS.fair_from_cents, range: `under ${centsText(BANDS.fair_from_cents)}` },
+  { band: 'fair', from: BANDS.fair_from_cents, to: BANDS.decent_from_cents, range: `${centsText(BANDS.fair_from_cents)}+` },
+  { band: 'decent', from: BANDS.decent_from_cents, to: BANDS.good_from_cents, range: `${centsText(BANDS.decent_from_cents)}+` },
+  { band: 'good', from: BANDS.good_from_cents, to: 3, range: `${centsText(BANDS.good_from_cents)}+` },
+];
+
+// Where a value sits on the scale, as a percentage: each rating gets a
+// quarter of the width, whatever its range in cents.
+export function scalePosition(cents: number): number {
+  const i = SCALE.findIndex((s) => cents < s.to);
+  const index = i === -1 ? SCALE.length - 1 : i;
+  const s = SCALE[index];
+  const within = Math.min(1, Math.max(0, (cents - s.from) / (s.to - s.from)));
+  return Math.min(98, Math.max(2, ((index + within) / SCALE.length) * 100));
+}
