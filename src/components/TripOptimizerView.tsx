@@ -21,7 +21,7 @@ import { linkHandler, scrollToSection } from '../lib/router';
 import { useOnScreen } from '../utils/useInView';
 import { VerdictCard } from './VerdictCard';
 import { GeneralValueCard } from './GeneralValueCard';
-import { generalValueCheck } from '../lib/generalValue';
+import { BAND_LABELS, generalValueCheck } from '../lib/generalValue';
 import { PriceCheck } from './PriceCheck';
 import type { BoostAnswer } from '../lib/reports/validate';
 import { CashCushionInputs } from './CashCushionInputs';
@@ -319,6 +319,10 @@ export function TripOptimizerView() {
   }, [generalShown, tripCashPrice, pointsRequired]);
 
   const verdictKey = verdict && !generalMode ? verdict.verdict : null;
+  // The answer as one line, for the phone shortcut to it.
+  const shortcut = generalMode
+    ? general && { label: 'Value check', text: BAND_LABELS[general.band] }
+    : verdict && { label: 'Recommendation', text: verdictHeadline(verdict) };
   const cashGiven = verdict?.cashConsidered ?? false;
   const pastedUsed = verdict?.chaseTravel?.pastedPricePoints != null;
   useEffect(() => {
@@ -722,7 +726,7 @@ export function TripOptimizerView() {
               <SaveTripControl inputs={tripInputs} verdict={verdict} defaultName={selectedPartner ? `${selectedPartner.name}, ${formatUSD(tripCashPrice)}` : `Trip, ${formatUSD(tripCashPrice)}`} />
             )}
             {generalMode ? (
-              <div id="recommendation" className="scroll-mt-20">
+              <div id="recommendation" ref={verdictRef} className="scroll-mt-20">
                 <GeneralValueCard
                   result={general}
                   programName={selectedPartner?.name ?? null}
@@ -800,7 +804,7 @@ export function TripOptimizerView() {
           onClick={() => openAsk()}
           aria-label="Open Ask PointCompass"
           title="Ask PointCompass"
-          className={`fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-slate-50 shadow-control transition-colors hover:bg-navy-950 motion-reduce:transition-none ${verdict && !verdictOnScreen ? 'bottom-20 lg:bottom-5' : 'bottom-5'} ${FOCUS_RING}`}
+          className={`fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-slate-50 shadow-control transition-colors hover:bg-navy-950 motion-reduce:transition-none ${shortcut && !verdictOnScreen ? 'bottom-20 lg:bottom-5' : 'bottom-5'} ${FOCUS_RING}`}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
             <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
@@ -819,14 +823,14 @@ export function TripOptimizerView() {
 
       {/* On phones the answer sits below the inputs, so offer a way to it
           whenever it's off screen. */}
-      {verdict && !generalMode && !verdictOnScreen && (
+      {shortcut && !verdictOnScreen && (
         <button
           type="button"
           onClick={() => scrollToSection('recommendation')}
           className={`fixed bottom-5 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-navy px-5 text-sm font-semibold text-slate-50 shadow-control lg:hidden ${TAP_TARGET} ${FOCUS_RING}`}
         >
           <span className="truncate">
-            <span className="text-slate-50/60">Recommendation:</span> {verdictHeadline(verdict)}
+            <span className="text-slate-50/60">{shortcut.label}:</span> {shortcut.text}
           </span>
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M6 13l6 6 6-6" />

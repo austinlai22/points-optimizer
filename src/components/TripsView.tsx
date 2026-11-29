@@ -270,7 +270,7 @@ export function TripsView() {
     <>
       <PageIntro title="My trips">
         <p>
-          Trips you saved from Check a trip, kept in this browser only. Click or drag trips into the
+          Trips you saved from Check a trip, kept in this browser only. Select trips, or drag them, into the
           comparison to see them side by side.
         </p>
       </PageIntro>
@@ -360,7 +360,7 @@ export function TripsView() {
                 >
                   <p className="font-display text-lg text-navy-950">Drop trips here to compare</p>
                   <p className="mx-auto mt-1 max-w-sm text-sm text-navy-950/55">
-                    Or click any saved trip. Up to {MAX_COMPARE} side by side.
+                    Or select any saved trip. Up to {MAX_COMPARE} side by side.
                   </p>
                 </div>
               ) : (

@@ -199,6 +199,14 @@ describe('Check a trip with no cards saved', () => {
     expect(screen.queryByRole('heading', { name: /your cash \(optional\)/i })).toBeNull();
     // The Portfolio notice stays up.
     expect(screen.getByText(/haven't added any cards yet/i)).toBeInTheDocument();
+    // On phones, a shortcut points to the answer below the form.
+    expect(screen.getByRole('button', { name: /value check: good use of points/i })).toBeInTheDocument();
+  });
+
+  it('offers no shortcut before there is an answer', () => {
+    renderView({ owned: {}, balances: {} });
+    type(/trip cash price/i, '700');
+    expect(screen.queryByRole('button', { name: /value check:/i })).toBeNull();
   });
 
   it('adds a caveat for a program some cards transfer to at another rate', () => {
