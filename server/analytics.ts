@@ -23,7 +23,9 @@ export type UsageEvent =
   // Once per visit, with where it came from as one word.
   | { name: 'visit'; source: string }
   | { name: 'trip_started' }
-  | { name: 'assistant_question' };
+  | { name: 'assistant_question' }
+  // A general value check (Check a trip with no cards saved). No result.
+  | { name: 'general_check' };
 
 export const VERDICTS: Verdict[] = [
   'PAY_CASH',

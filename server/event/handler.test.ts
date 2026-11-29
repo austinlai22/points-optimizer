@@ -98,6 +98,15 @@ describe('weekly active and returning users', () => {
     expect([...store.dump().keys()].some((k) => k.includes('iddays') || k.includes('active'))).toBe(false);
   });
 
+  it('counts a general value check with no id and none of its prices', async () => {
+    const store = createMemoryStore();
+    const handler = createEventHandler({ store });
+    expect((await post(handler, { event: 'general_check', price: 700, points: 30000 })).status).toBe(204);
+    const today = new Date().toISOString().slice(0, 10);
+    expect((await readPeriod(store, today, today)).counts).toEqual({ general_check: 1 });
+    expect(JSON.stringify([...store.dump()])).not.toMatch(/700|30000/);
+  });
+
   it('counts visits by a one-word source, trip starts and assistant questions, and nothing else', async () => {
     const store = createMemoryStore();
     const handler = createEventHandler({ store });

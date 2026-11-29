@@ -29,6 +29,7 @@ if (args.includes('--csv')) {
       Visits: r.visits,
       'Started a trip': r.trips_started,
       'Got a recommendation': r.trip_checks,
+      'Value check (no cards)': r.general_checks,
       'Saved a trip': r.trips_saved,
       'Asked the assistant': r.assistant_questions,
     })),

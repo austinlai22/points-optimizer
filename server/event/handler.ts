@@ -25,7 +25,7 @@ function parseEvent(body: unknown): { event: UsageEvent; id: string | null } | n
     return { event: { name: 'trip_check', verdict: verdict as Verdict, cash: cash ?? true }, id };
   }
   // The rest are counted without any id.
-  if (event === 'price_check' || event === 'trip_saved' || event === 'trips_compared' || event === 'trip_started' || event === 'assistant_question') {
+  if (event === 'price_check' || event === 'trip_saved' || event === 'trips_compared' || event === 'trip_started' || event === 'assistant_question' || event === 'general_check') {
     return { event: { name: event }, id: null };
   }
   // Where a visit came from: one short word, nothing else.

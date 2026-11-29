@@ -20,6 +20,8 @@ import { PageIntro } from './PageShell';
 import { linkHandler, scrollToSection } from '../lib/router';
 import { useOnScreen } from '../utils/useInView';
 import { VerdictCard } from './VerdictCard';
+import { GeneralValueCard } from './GeneralValueCard';
+import { generalValueCheck } from '../lib/generalValue';
 import { PriceCheck } from './PriceCheck';
 import type { BoostAnswer } from '../lib/reports/validate';
 import { CashCushionInputs } from './CashCushionInputs';
@@ -228,6 +230,9 @@ export function TripOptimizerView() {
     () => new Set(ownedCards.filter((card) => card.transferEligible).map((card) => card.issuer)),
     [ownedCards],
   );
+  // No cards saved yet: the page shows a general value check from the prices
+  // alone, with every program on offer and nothing card-specific.
+  const generalMode = ownedCards.length === 0;
 
   // A partner may be reachable from more than one issuer (e.g. Flying Blue
   // from both Chase and Capital One) — resolve which of ITS issuers you can
@@ -240,8 +245,8 @@ export function TripOptimizerView() {
   // Only offer brands you could actually redeem through — no point listing
   // a hotel/airline partner none of your held transfer-eligible cards reach.
   const availablePartners = useMemo(
-    () => transferPartners.filter((p) => relevantIssuersFor(p).length > 0),
-    [ownedTransferEligibleIssuers],
+    () => (generalMode ? transferPartners : transferPartners.filter((p) => relevantIssuersFor(p).length > 0)),
+    [generalMode, ownedTransferEligibleIssuers],
   );
   const selectedPartner = availablePartners.find((p) => p.id === selectedPartnerId) ?? null;
   const selectedPartnerIssuers = selectedPartner ? relevantIssuersFor(selectedPartner) : [];
@@ -304,7 +309,16 @@ export function TripOptimizerView() {
 
   // Pilot counts: a verdict counts once it has stayed put for a moment, so
   // typing "1", "12", "120" into a field isn't three verdicts.
-  const verdictKey = verdict ? verdict.verdict : null;
+  const general = generalMode ? generalValueCheck({ tripCashPrice, partner: selectedPartner, pointsRequired, awardCashFees }) : null;
+  // In general mode there's no recommendation to count, only the check.
+  const generalShown = general !== null;
+  useEffect(() => {
+    if (!generalShown) return;
+    const timer = setTimeout(() => track({ event: 'general_check' }), 2000);
+    return () => clearTimeout(timer);
+  }, [generalShown, tripCashPrice, pointsRequired]);
+
+  const verdictKey = verdict && !generalMode ? verdict.verdict : null;
   const cashGiven = verdict?.cashConsidered ?? false;
   const pastedUsed = verdict?.chaseTravel?.pastedPricePoints != null;
   useEffect(() => {
@@ -513,8 +527,8 @@ export function TripOptimizerView() {
         {ownedCards.length === 0 && (
           <div className="mb-8 rounded-2xl border border-amber/30 bg-amber/5 px-5 py-4">
             <p className="text-sm text-navy-950/75">
-              Add the cards you hold and their balances in Portfolio first. The recommendation can
-              only include points it knows about.
+              You haven't added any cards yet, so this page can only show a general value check.
+              Add your cards and points in Portfolio to get an answer based on what you hold.
             </p>
             <a
               href="/portfolio"
@@ -576,11 +590,11 @@ export function TripOptimizerView() {
                             <optgroup key={type} label={PARTNER_TYPE_LABELS[type]}>
                               {partnersOfType.map((partner) => (
                                 <option key={partner.id} value={partner.id}>
-                                  {partner.name} (
-                                  {relevantIssuersFor(partner)
-                                    .map((issuer) => ISSUER_LABELS[issuer])
-                                    .join(', ')}
-                                  )
+                                  {generalMode
+                                    ? partner.name
+                                    : `${partner.name} (${relevantIssuersFor(partner)
+                                        .map((issuer) => ISSUER_LABELS[issuer])
+                                        .join(', ')})`}
                                 </option>
                               ))}
                             </optgroup>
@@ -611,30 +625,32 @@ export function TripOptimizerView() {
                         className={`${FIELD} bg-white ${TAP_TARGET} ${FOCUS_RING}`}
                       />
                       <p className="mt-1.5 text-xs text-navy-950/50">
-                        As shown by {selectedPartner.name}. Transfers from{' '}
-                        {selectedPartnerIssuers.map((issuer) => ISSUER_LABELS[issuer]).join(' or ')}.
+                        As shown by {selectedPartner.name}
+                        {generalMode ? '.' : `. Transfers from ${selectedPartnerIssuers.map((issuer) => ISSUER_LABELS[issuer]).join(' or ')}.`}
                       </p>
                     </div>
 
-                    <div>
-                      <label htmlFor="partner-points-held" className={`mb-1.5 block ${LABEL}`}>
-                        Points already in your account
-                      </label>
-                      <input
-                        id="partner-points-held"
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        value={partnerPointsHeld || ''}
-                        onChange={(event) => setPartnerPointsHeld(parseNonNegativeNumber(event.target.value))}
-                        placeholder="0"
-                        className={`${FIELD} bg-white ${TAP_TARGET} ${FOCUS_RING}`}
-                      />
-                      <p className="mt-1.5 text-xs text-navy-950/50">
-                        Only the difference is transferred. These points still count at what it
-                        would cost to transfer them from your card.
-                      </p>
-                    </div>
+                    {!generalMode && (
+                      <div>
+                        <label htmlFor="partner-points-held" className={`mb-1.5 block ${LABEL}`}>
+                          Points already in your account
+                        </label>
+                        <input
+                          id="partner-points-held"
+                          type="number"
+                          min={0}
+                          inputMode="numeric"
+                          value={partnerPointsHeld || ''}
+                          onChange={(event) => setPartnerPointsHeld(parseNonNegativeNumber(event.target.value))}
+                          placeholder="0"
+                          className={`${FIELD} bg-white ${TAP_TARGET} ${FOCUS_RING}`}
+                        />
+                        <p className="mt-1.5 text-xs text-navy-950/50">
+                          Only the difference is transferred. These points still count at what it
+                          would cost to transfer them from your card.
+                        </p>
+                      </div>
+                    )}
 
                     <div>
                       <label htmlFor="award-fees" className={`mb-1.5 block ${LABEL}`}>
@@ -683,24 +699,39 @@ export function TripOptimizerView() {
               </section>
             )}
 
-            <section className={`${CARD_SURFACE} p-6`}>
-              <StepHeading step={ownsChase ? 3 : 2} title="Your cash position (optional)">
-                Add it to check whether paying cash would leave you stretched. Without it, the
-                recommendation is on value alone.
-              </StepHeading>
-              <CashCushionInputs values={cashInputs} onChange={setCashInputs} />
-            </section>
+            {!generalMode && (
+              <section className={`${CARD_SURFACE} p-6`}>
+                <StepHeading step={ownsChase ? 3 : 2} title="Your cash position (optional)">
+                  Add it to check whether paying cash would leave you stretched. Without it, the
+                  recommendation is on value alone.
+                </StepHeading>
+                <CashCushionInputs values={cashInputs} onChange={setCashInputs} />
+              </section>
 
-            <section className={`${CARD_SURFACE} p-6`}>
-              <ValuationBasisSelect />
-            </section>
+            )}
+
+            {!generalMode && (
+              <section className={`${CARD_SURFACE} p-6`}>
+                <ValuationBasisSelect />
+              </section>
+            )}
           </div>
 
           <div className="min-w-0">
             {tripCashPrice > 0 && (
               <SaveTripControl inputs={tripInputs} verdict={verdict} defaultName={selectedPartner ? `${selectedPartner.name}, ${formatUSD(tripCashPrice)}` : `Trip, ${formatUSD(tripCashPrice)}`} />
             )}
-            {verdict ? (
+            {generalMode ? (
+              <div id="recommendation" className="scroll-mt-20">
+                <GeneralValueCard
+                  result={general}
+                  programName={selectedPartner?.name ?? null}
+                  tripCashPrice={tripCashPrice}
+                  pointsRequired={pointsRequired}
+                  awardCashFees={awardCashFees}
+                />
+              </div>
+            ) : verdict ? (
               <div id="recommendation" ref={verdictRef} className="scroll-mt-20">
                 <VerdictCard
                   result={verdict}
@@ -788,7 +819,7 @@ export function TripOptimizerView() {
 
       {/* On phones the answer sits below the inputs, so offer a way to it
           whenever it's off screen. */}
-      {verdict && !verdictOnScreen && (
+      {verdict && !generalMode && !verdictOnScreen && (
         <button
           type="button"
           onClick={() => scrollToSection('recommendation')}

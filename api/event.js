@@ -80,7 +80,7 @@ function parseEvent(body) {
 			id
 		};
 	}
-	if (event === "price_check" || event === "trip_saved" || event === "trips_compared" || event === "trip_started" || event === "assistant_question") return {
+	if (event === "price_check" || event === "trip_saved" || event === "trips_compared" || event === "trip_started" || event === "assistant_question" || event === "general_check") return {
 		event: { name: event },
 		id: null
 	};

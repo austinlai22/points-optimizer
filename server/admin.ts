@@ -44,6 +44,7 @@ export interface WeekRow {
   visits: number;
   trips_started: number;
   assistant_questions: number;
+  general_checks: number;
   new_users: number;
   came_back_within_30_days: number;
   [detail: string]: string | number;
@@ -71,6 +72,7 @@ export function toRows(weeks: PeriodStats[]): WeekRow[] {
       visits: sumPrefix(w.counts, 'visit:'),
       trips_started: w.counts.trip_started ?? 0,
       assistant_questions: w.counts.assistant_question ?? 0,
+      general_checks: w.counts.general_check ?? 0,
       new_users: w.newUsers,
       came_back_within_30_days: w.cameBackWithin30Days,
     };

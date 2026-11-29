@@ -168,7 +168,46 @@ describe('TripOptimizerView verdict', () => {
 
   it('points a first-time visitor to Portfolio', () => {
     renderView({ owned: {}, balances: {} });
-    expect(screen.getByText(/add the cards you hold/i)).toBeInTheDocument();
+    expect(screen.getByText(/haven't added any cards yet/i)).toBeInTheDocument();
+  });
+});
+
+describe('Check a trip with no cards saved', () => {
+  const generalCard = () => within(document.getElementById('general-heading')!.closest('section')!);
+
+  it('offers every program, without naming banks, and asks for a points price', () => {
+    renderView({ owned: {}, balances: {} });
+    const select = screen.getByLabelText(/airline or hotel program/i) as HTMLSelectElement;
+    const options = [...select.options].map((o) => o.textContent ?? '');
+    expect(options).toContain('United MileagePlus');
+    expect(options.join(' ')).not.toMatch(/chase|capital one|amex|citi|bilt/i);
+    expect(generalCard().getByRole('heading', { name: /add an airline or hotel points price/i })).toBeInTheDocument();
+  });
+
+  it('rates the award by cents per point instead of always saying pay cash', () => {
+    renderView({ owned: {}, balances: {} });
+    type(/trip cash price/i, '700');
+    fireEvent.change(screen.getByLabelText(/airline or hotel program/i), { target: { value: 'united' } });
+    type(/award price in points/i, '30000');
+    type(/taxes and fees on the award/i, '50');
+    expect(generalCard().getByRole('heading', { name: 'Good use of points' })).toBeInTheDocument();
+    expect(generalCard().getByText(/2\.17¢/)).toBeInTheDocument();
+    expect(generalCard().getByRole('link', { name: /add your cards/i })).toHaveAttribute('href', '/portfolio');
+    expect(screen.queryByRole('heading', { name: 'Pay cash' })).toBeNull();
+    // Nothing card- or cash-specific is asked for.
+    expect(screen.queryByLabelText(/points already in your account/i)).toBeNull();
+    expect(screen.queryByRole('heading', { name: /your cash position/i })).toBeNull();
+    // The Portfolio notice stays up.
+    expect(screen.getByText(/haven't added any cards yet/i)).toBeInTheDocument();
+  });
+
+  it('adds a caveat for a program some cards transfer to at another rate', () => {
+    renderView({ owned: {}, balances: {} });
+    type(/trip cash price/i, '300');
+    fireEvent.change(screen.getByLabelText(/airline or hotel program/i), { target: { value: 'hilton' } });
+    type(/award price in points/i, '60000');
+    expect(generalCard().getByRole('heading', { name: 'Poor use of points' })).toBeInTheDocument();
+    expect(generalCard().getByText(/assumes 1 card point becomes 1 hilton/i)).toBeInTheDocument();
   });
 });
 

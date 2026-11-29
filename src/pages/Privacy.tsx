@@ -118,8 +118,8 @@ export function Privacy() {
             To learn whether PointCompass is useful, it counts page views (through Vercel Web
             Analytics), visits and where they came from as one word (such as “search”, “reddit” or
             a link's own campaign tag, never the page or link itself), trips started, recommendations
-            shown, which kind they were and whether a cash position was given, Chase Travel price
-            checks, trips saved, comparisons made, questions asked of the assistant and other uses of
+            shown, which kind they were and whether a cash position was given, value checks shown
+            to people with no cards saved, Chase Travel price checks, trips saved, comparisons made, questions asked of the assistant and other uses of
             the AI features, shared price reports, and calls from AI assistants using the agent tool.
             None of these include anything you typed, and a saved trip's name or details are never
             counted or sent.

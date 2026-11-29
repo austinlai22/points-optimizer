@@ -26,7 +26,10 @@ type WebEvent =
   // Once per visit: started entering a trip on Check a trip.
   | { event: 'trip_started' }
   // A question asked of the assistant. Never what was asked.
-  | { event: 'assistant_question' };
+  | { event: 'assistant_question' }
+  // A general value check shown to someone with no cards saved. Never the
+  // prices or the result.
+  | { event: 'general_check' };
 
 function readFlag(key: string): boolean {
   try {

@@ -26364,6 +26364,12 @@ var verdict_config_default = {
 	strain: {
 		"min_months_of_buffer": 1,
 		"negative_leftover_max_share_of_cash": .25
+	},
+	general_value_bands: {
+		"notes": "For visitors with no cards saved: how good a use of points an award is, in cents per point, with no bank named. Fair starts at the 1 cent most cards get when booking travel through the card; decent at 1.2 x the best such rate in cards.json (1.25 cents), rounded to 1.5; good at 2 cents, the highest Points Boost rate. Heuristics, like the rest of this file.",
+		"fair_from_cents": 1,
+		"decent_from_cents": 1.5,
+		"good_from_cents": 2
 	}
 };
 //#endregion
