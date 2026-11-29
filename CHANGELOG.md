@@ -27,6 +27,9 @@ _None yet. Format:_
 - **Back to the app from Claude**: the connector's `recommend_payment` returns `open_in_app`, a link that opens the trip in PointCompass. "Copy my trips for Claude" on My trips goes the other way. Both carry prices only, after the `#`.
 - **More usage counts**: visits by source (the link's `utm_source` tag, or else the kind of site that sent it), trips started, trips saved and compared, assistant questions and AI calls, and the share of new users who check a trip again within 30 days. `npm run stats` now shows these as a weekly funnel, visits by source and a comeback table.
 - **Plainer copy** on every page: no slogans, fragments or overclaims.
+- **Value check with no cards**: before any cards are added, Check a trip used to have an empty program list and always said "Pay cash". It now offers every program (no bank named) and rates the points price by cents per point: poor under 1¢, fair from 1¢, decent from 1.5¢, good from 2¢ (bands in `verdict-config.json`), with a caveat for programs not every bank transfers to at 1:1. The Portfolio notice stays up. Prompted by testing in a private window and by one other person; not yet backed by usage counts.
+- **New count**: `general_check`, a value check shown with no cards saved (no prices or result). In `npm run stats` as "Value check (no cards)". Trip checks are no longer counted for people with no cards, since they no longer see a recommendation.
+- **Less jargon**: travel portal → travel site, award price → points price, cash position → cash details, breakeven → most worth paying, legacy rate → older 1.5¢ rate; the value settings are now Cash value, Travel value and Transfer estimate. New landing headline. The verdict wording is shared with the Claude connector, so its answers use the same words.
 
 ## 2.1.0 (October 2026)
 

@@ -8,23 +8,25 @@ Other points tools answer "which seat can my points get?" PointCompass answers "
 
 ## What it does
 
-**The recommendation** (`/app`, "Check a trip"): enter a trip's cash price, your cash position (cash for travel now, what's left each month, monthly spending) and optionally an award price. You get one of:
+**The recommendation** (`/app`, "Check a trip"): enter a trip's cash price, optionally your cash details (cash for travel now, what's left each month, monthly spending), and optionally a points price from an airline or hotel. You get one of:
 
 - **Pay cash**: points are worth more elsewhere, or only match their usual value
-- **Transfer points**: a transfer partner clearly beats what the points are usually worth
-- **Book in Chase Travel**: Chase Travel wins, at or below a breakeven price you can check
-- **Book through a travel portal**: another issuer's portal wins (e.g. when cash is tight)
+- **Transfer points**: moving points to an airline or hotel clearly beats what the points are usually worth
+- **Book in Chase Travel**: Chase Travel wins, at or below the most points worth paying, which the page shows
+- **Book on a card's travel site**: another bank's travel site wins (e.g. when cash is tight)
 - **Wait to book**: paying cash would strain you and no points option holds its value
 
-Each verdict comes with a one-line reason, cents per point against the benchmark, what paying cash leaves in your cushion, and every assumption behind it. For Chase, it shows your Points Boost range and the **breakeven**: the most points a Chase Travel price can be and still be your best move. Paste the price Chase shows you and it checks it exactly.
+Each verdict comes with a one-line reason, cents per point against the usual value, what paying cash leaves in your cushion, and every assumption behind it. For Chase, it shows your Points Boost range and the **most worth paying** in Chase Travel (called the breakeven in the code). Paste the price Chase shows you and it checks it exactly.
+
+**Value check with no cards** (`/app` before any cards are added in Portfolio): every airline and hotel program is offered, with no bank named, and the answer rates the points price by cents per point: poor (under 1¢), fair (from 1¢), decent (from 1.5¢) or good (from 2¢). The bands are heuristics in [`src/data/verdict-config.json`](src/data/verdict-config.json). Fair starts at what most cards get on their own travel site; decent at 1.2 × the best such rate in `cards.json` (1.25¢), rounded; good at the highest Points Boost rate. It assumes 1 card point = 1 program point and adds a caveat for the 12 programs that some bank transfers to at another rate. A notice and a button point to Portfolio for a personal recommendation.
 
 **Chase Travel price check**: after a recommendation, enter the points price Chase Travel shows and the recommendation re-checks it. Sharing that price is optional and anonymous (see Privacy).
 
 **For AI assistants** (`/api/mcp`): PointCompass as a remote MCP server, so Claude (or any MCP client) can call five read-only tools: `recommend_payment`, `list_transfer_partners`, `compute_cents_per_point`, `chase_travel_breakeven` and `points_boost_rules`. Same engine and data as the website; every fact carries `source_url` and `verified_on`. `recommend_payment` also returns `open_in_app`, a link that opens the trip in PointCompass (after the `#`, with no balances or cash). See [/agents](https://pointcompass.vercel.app/agents).
 
-**Ranked paths**: below the verdict, every way to pay with points (each transfer partner and each portal) ranked by cost.
+**Ranked paths**: below the verdict, every way to pay with points (each airline or hotel and each bank's travel site) ranked by cost.
 
-**Portfolio** (`/portfolio`): what each card's balance is worth, from cash-back floor to guaranteed travel value, with an optional "potential transfer value" estimate.
+**Portfolio** (`/portfolio`): what each card's balance is worth, from its cash value to its travel value, with an optional "transfer estimate". (In the code these are the `cashBack`, `guaranteed` and `transfer` bases.)
 
 **My trips** (`/trips`): save trips from Check a trip, compare up to 5 side by side, and plan points: which saved trips to spend points on and which to pay cash for, without spending more of any bank's points than you have. It only chooses between answers the verdict engine already gives. "Copy my trips for Claude" copies the saved trips' prices and programs as text, with a link back to each.
 
@@ -54,6 +56,7 @@ The app's own transparent assumptions, not a claim to match The Points Guy, Nerd
 | `src/data/` | Cards, transfer partners, Chase Boost rules, verdict thresholds |
 | `src/lib/trips.ts`, `tripLink.ts` | Saved trips and comparison (in `localStorage`); trips as link parameters, after `#` for links made outside the app |
 | `src/lib/planPoints.ts`, `whatIf.ts` | Plan points across saved trips; re-run a trip with made-up cards or balances |
+| `src/lib/generalValue.ts` | The no-cards value check (bands from `verdict-config.json`), shown by `GeneralValueCard` |
 | `src/lib/ai/` | The AI features' browser side: `protocol.ts` (prompts and tool list, shared with the server), `tools.ts` (the tools, including `propose_*` and `what_if`), `checks.ts` ("looks off" warnings), `client.ts` (on-device model, then `/api/ai`), `readTrip.ts` (the no-AI text reader), `handoff.ts` ("Copy my trips for Claude") |
 | `src/pages/` | Landing page (`/`), `/privacy`, `/agents` |
 | `src/components/` | `TripOptimizerView` (`/app`, with `DescribeTrip` and `AskPanel`), `PortfolioView` (`/portfolio`), `TripsView` (`/trips`), and the shared header and footer |
