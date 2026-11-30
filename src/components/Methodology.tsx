@@ -190,11 +190,13 @@ export function Methodology() {
 
         <Topic title="Comparison with published valuations">
           <p>
-            The Points Guy values Chase points at about 2¢, and NerdWallet at between 1¢ and 1.8¢.
-            Those figures assume skilled use of airline and hotel transfers, often for business
-            and first class valued at their full cash price. PointCompass starts from the travel
-            value and leaves the higher figure as a choice. For Chase, its transfer estimate is{' '}
-            {rate(BASE_CPP * TRANSFER_PREMIUM_FACTOR)}, within the same range.
+            Published guides such as The Points Guy and NerdWallet usually value points above the
+            1¢ they get on a card's own travel site. Their figures assume skilled use of airline
+            and hotel transfers, often for business and first class valued at their full cash
+            price, and they change from month to month. PointCompass starts from the travel value
+            and leaves the higher figure as a choice. For Chase, its transfer estimate is{' '}
+            {rate(BASE_CPP * TRANSFER_PREMIUM_FACTOR)}. That is this app's own rule of thumb, not
+            matched to any guide.
           </p>
         </Topic>
 
