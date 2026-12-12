@@ -1,6 +1,6 @@
-# Monthly transfer partner and bonus check
+# Transfer partner and bonus check (1st and 15th of each month)
 
-A scheduled Claude session follows this on the 1st of each month (Pacific time). Anyone can follow it by hand too. It has two parts: (1) update transfer partners and ratios, (2) update transfer bonuses. It ends by merging to `main` only if every check passes.
+A scheduled Claude session follows this on the 1st and the 15th of each month (Pacific time). Anyone can follow it by hand too. It has two parts: (1) update transfer partners and ratios, (2) update transfer bonuses. It ends by merging to `main` only if every check passes.
 
 ## Ground rules
 
@@ -29,11 +29,18 @@ Also search the news for the past month: "[bank] adds transfer partner", "[bank]
 
 ## Part 1: transfer partners
 
-For each bank, compare the guides' airline and hotel partners with `src/data/transferPartners.json` (`ratiosByIssuer`). Ratios are partner points per bank point: 1:1 is `1`, 5:4 is `0.8`, 2:1.5 is `0.75`, 1:2 is `2`.
+For each bank, compare the guides' airline and hotel partners with `src/data/transferPartners.json` (`ratiosByIssuer`) in **both directions**, and write both lists down before changing anything:
+
+- **In the guides but not in our data:** possible additions.
+- **In our data but not in the guides:** possible removals. A program missing from one guide isn't proof: that guide may simply be out of date (TPG's October 2026 Citi page predates Citi adding Copa). Search the news for "[bank] ends transfers to [program]" or "[program] leaving [bank]". Remove it only when two sources say the route has ended, or a guide updated in the last month leaves it out and nothing says it's still live. Otherwise list it under "Needs a human".
+- **Announced removals and ratio changes:** search for ones taking effect later ("[bank] transfer partner ending", "transfer ratio change [month]"). These go in `scheduledRatios` (below), so the app switches on the right date even between checks.
+
+Ratios are partner points per bank point: 1:1 is `1`, 5:4 is `0.8`, 2:1.5 is `0.75`, 1:2 is `2`.
 
 - **Added program for an existing app program:** add the bank's ratio, its `sourceUrls` entry, and keep issuer keys in the order chase, capitalOne, amex, citi, bilt.
 - **New program not in the app yet:** add an entry with `id` (short, lowercase), `name`, `type` (`airline` or `hotel`), `ratiosByIssuer`, `sourceUrls`, `verifiedOn`. Then add it to `src/lib/reports/brands.ts` (`AIRLINES_BY_PROGRAM` with its two-letter airline code, or `HOTEL_CHAINS`). Skip programs that aren't airlines or hotels (Amtrak, Fanatics, Shop Your Way).
-- **Removed:** delete that bank's ratio and source. Delete the program only if no bank transfers to it any more, and remove it from `brands.ts` too.
+- **Removed (already ended):** delete that bank's ratio and source, and any bonus for that route in `transferBonuses.json`. Delete the program only if no bank transfers to it any more, and remove it from `brands.ts` too. Add a line to the "In 2026 alone…" sentence in the methodology (or the current year's).
+- **Removal announced for a later date:** add `scheduledRatios: { "<issuer>": { "ratio": 0, "from": "<first day it no longer works>", "sourceUrl": "…" } }`. A ratio of 0 means the app drops that route from that date. Once the date has passed, delete the route as above and remove the scheduled entry.
 - **Ratio changed:** update it. If it changes on a future date, add `scheduledRatios: { "<issuer>": { "ratio": …, "from": "YYYY-MM-DD", "sourceUrl": "…" } }` instead, and leave the current ratio. Once that date has passed, move the ratio into `ratiosByIssuer` and remove the scheduled entry.
 - **Card-specific rates** (e.g. Sapphire Preferred to Hyatt at 4:3, no-fee Citi Strata at 10:7) live in `src/data/cards.json` (`partnerRatioOverrides`). If one changes, that's outside this check: report it, don't merge.
 - **Partner counts:** `src/data/data.test.ts` pins each bank's airline and hotel counts (`EXPECTED`). Update them to match, with a one-line comment saying what changed and when.
@@ -71,9 +78,9 @@ Run, from the repo root:
 
 ## Merging and checking the deploy
 
-1. Work on a branch named `data/transfers-YYYY-MM`. Commit with a message listing every change and its sources.
+1. Work on a branch named `data/transfers-YYYY-MM-DD` (today's date, so the 1st and 15th runs don't collide). Commit with a message listing every change and its sources.
 2. Push the branch.
-3. If every check passed and nothing is under "Needs a human" that blocks the update, fast-forward `main` to the branch (`git checkout main && git pull --ff-only && git merge --ff-only data/transfers-YYYY-MM`) and push `main`. Vercel deploys `main` on every push.
+3. If every check passed and nothing is under "Needs a human" that blocks the update, fast-forward `main` to the branch (`git checkout main && git pull --ff-only && git merge --ff-only data/transfers-YYYY-MM-DD`) and push `main`. Vercel deploys `main` on every push.
 4. Wait for the Vercel status and the `verify` check on that commit (`gh api repos/austinlai22/points-optimizer/commits/<sha>/status` and `/check-runs`), then load https://pointcompass.vercel.app/app and confirm it returns 200.
 5. If any check fails, don't merge. Open a pull request from the branch with what failed, and report it.
 6. If nothing changed except check dates, still commit and merge the new `verifiedOn` dates. They keep the six-month freshness test from failing.
@@ -82,7 +89,8 @@ Run, from the repo root:
 
 End the session with a short summary:
 
-- Programs added, removed or re-rated, per bank, with sources.
+- Programs added, removed or re-rated, per bank, with sources. Say "no removals found" per bank when that's the case, so it's clear the check was made.
+- Scheduled changes or removals added, with their dates.
 - Bonuses added and removed, with end dates.
 - Needs a human: anything skipped because sources disagreed, a bonus had no end date, or the change was outside this check.
 - Whether it merged, the commit, and the Vercel result.

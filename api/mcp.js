@@ -26332,43 +26332,48 @@ function easternIsoDate(now = /* @__PURE__ */ new Date()) {
 	const get = (t) => parts.find((p) => p.type === t)?.value ?? "";
 	return `${get("year")}-${get("month")}-${get("day")}`;
 }
-function activeBonuses(day) {
-	return TRANSFER_BONUSES.filter((b) => (!b.startsOn || b.startsOn <= day) && day <= b.endsOn);
-}
-const cache = /* @__PURE__ */ new Map();
-function transferPartnersOn(when = /* @__PURE__ */ new Date()) {
-	const day = typeof when === "string" ? when : easternIsoDate(when);
-	const hit = cache.get(day);
-	if (hit) return hit;
-	const bonuses = activeBonuses(day);
-	const result = BASE_TRANSFER_PARTNERS.map((partner) => {
-		const ratios = { ...partner.ratiosByIssuer };
-		for (const [issuer, change] of Object.entries(partner.scheduledRatios ?? {})) if (ratios[issuer] !== void 0 && change.from <= day) ratios[issuer] = change.ratio;
-		const active = {};
-		for (const b of bonuses) {
-			if (b.partnerId !== partner.id || ratios[b.issuer] === void 0) continue;
-			const baseRatio = ratios[b.issuer];
-			ratios[b.issuer] = Math.round(baseRatio * (1 + b.bonusPercent / 100) * 1e4) / 1e4;
-			active[b.issuer] = {
-				percent: b.bonusPercent,
-				endsOn: b.endsOn,
-				baseRatio,
-				sourceUrl: b.sourceUrls[0],
-				verifiedOn: b.verifiedOn
+const runningOn = (bonuses, day) => bonuses.filter((b) => (!b.startsOn || b.startsOn <= day) && day <= b.endsOn);
+function transferPartnersFrom(base, allBonuses) {
+	const cache = /* @__PURE__ */ new Map();
+	return (when = /* @__PURE__ */ new Date()) => {
+		const day = typeof when === "string" ? when : easternIsoDate(when);
+		const hit = cache.get(day);
+		if (hit) return hit;
+		const bonuses = runningOn(allBonuses, day);
+		const result = base.map((partner) => {
+			const ratios = { ...partner.ratiosByIssuer };
+			for (const [issuer, change] of Object.entries(partner.scheduledRatios ?? {})) {
+				if (ratios[issuer] === void 0 || change.from > day) continue;
+				if (change.ratio === 0) delete ratios[issuer];
+				else ratios[issuer] = change.ratio;
+			}
+			const active = {};
+			for (const b of bonuses) {
+				if (b.partnerId !== partner.id || ratios[b.issuer] === void 0) continue;
+				const baseRatio = ratios[b.issuer];
+				ratios[b.issuer] = Math.round(baseRatio * (1 + b.bonusPercent / 100) * 1e4) / 1e4;
+				active[b.issuer] = {
+					percent: b.bonusPercent,
+					endsOn: b.endsOn,
+					baseRatio,
+					sourceUrl: b.sourceUrls[0],
+					verifiedOn: b.verifiedOn
+				};
+			}
+			return Object.keys(active).length ? {
+				...partner,
+				ratiosByIssuer: ratios,
+				activeBonuses: active
+			} : {
+				...partner,
+				ratiosByIssuer: ratios
 			};
-		}
-		return Object.keys(active).length ? {
-			...partner,
-			ratiosByIssuer: ratios,
-			activeBonuses: active
-		} : {
-			...partner,
-			ratiosByIssuer: ratios
-		};
-	});
-	cache.set(day, result);
-	return result;
+		});
+		cache.set(day, result);
+		return result;
+	};
 }
+const transferPartnersOn = transferPartnersFrom(BASE_TRANSFER_PARTNERS, TRANSFER_BONUSES);
 //#endregion
 //#region src/data/chase-points-boost.json
 var non_boost_rate = {

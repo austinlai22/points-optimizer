@@ -64,7 +64,8 @@ export interface TransferPartner {
   // once any of them ages past the freshness window. See utils/freshness.ts.
   verifiedOn?: string;
   // A ratio change a bank has announced for a future date, e.g. Bilt to
-  // World of Hyatt going to 4:3 on 2027-01-01. Applied from that date by
+  // World of Hyatt going to 4:3 on 2027-01-01. A ratio of 0 means the bank
+  // stops transferring there from that date. Applied from that date by
   // transferPartnersOn(); until then ratiosByIssuer stands.
   scheduledRatios?: Partial<Record<Issuer, { ratio: number; from: string; sourceUrl: string }>>;
   // Set only by transferPartnersOn(): transfer bonuses running on that date,

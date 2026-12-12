@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import cardsData from '../data/cards.json';
 import type { CardConfig } from '../types';
 import { evaluateVerdict } from './verdict';
-import { activeBonuses, easternIsoDate, TRANSFER_BONUSES, transferPartnersOn } from './transfers';
+import { activeBonuses, easternIsoDate, TRANSFER_BONUSES, transferPartnersFrom, transferPartnersOn } from './transfers';
 
 const cards = cardsData as CardConfig[];
 const ratio = (day: string, partner: string, issuer: 'chase' | 'bilt' | 'capitalOne') =>
@@ -33,6 +33,15 @@ describe('transfer ratios on a given day', () => {
     expect(ratio('2027-01-01', 'hyatt', 'bilt')).toBe(0.75);
     // Only Bilt's ratio changes.
     expect(ratio('2027-01-01', 'hyatt', 'chase')).toBe(1);
+  });
+
+  it('drops a route a bank has scheduled to end, from that date', () => {
+    const partners = transferPartnersFrom(
+      [{ id: 'x', name: 'X Miles', type: 'airline', ratiosByIssuer: { chase: 1, amex: 1 }, scheduledRatios: { amex: { ratio: 0, from: '2027-02-01', sourceUrl: 'https://example.com' } } }],
+      [],
+    );
+    expect(partners('2027-01-31')[0].ratiosByIssuer).toEqual({ chase: 1, amex: 1 });
+    expect(partners('2027-02-01')[0].ratiosByIssuer).toEqual({ chase: 1 });
   });
 
   it('reads the day in US Eastern time, as banks state end dates', () => {

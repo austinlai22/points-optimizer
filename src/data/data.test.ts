@@ -714,7 +714,8 @@ describe('real data: scheduled ratio changes', () => {
         const id = `${p.id}/${issuer}`;
         expect(p.ratiosByIssuer[issuer as keyof TransferPartner['ratiosByIssuer']], id).toBeDefined();
         expect(isValidIsoDate(change!.from), id).toBe(true);
-        expect(change!.ratio, id).toBeGreaterThan(0);
+        // 0 means the route ends on that date.
+        expect(change!.ratio, id).toBeGreaterThanOrEqual(0);
         expect(change!.sourceUrl, id).toMatch(/^https:\/\//);
       }
     }
