@@ -46,6 +46,8 @@ The app's own transparent assumptions, not a claim to match The Points Guy, Nerd
 
 - Chase Points Boost and the Sapphire Reserve legacy rate live in [`src/data/chase-points-boost.json`](src/data/chase-points-boost.json), only as Chase states them: each rule carries its chase.com link, Chase's exact wording and the date it was checked.
 - Verdict thresholds (the 1.2× "clearly beats" bar, what counts as strained cash) are heuristics in [`src/data/verdict-config.json`](src/data/verdict-config.json), not code.
+- Transfer bonuses live in [`src/data/transferBonuses.json`](src/data/transferBonuses.json), each with its bank, program, percent, start and end dates (US Eastern, inclusive) and sources. While one runs, it's multiplied into that bank's ratio everywhere a transfer is priced, and the recommendation says so; from the day after it ends, the usual ratio applies on its own. A ratio change a bank has announced for a later date (e.g. Bilt to World of Hyatt at 4:3 from January 1, 2027) goes in that program's `scheduledRatios`. Both go through [`src/lib/transfers.ts`](src/lib/transfers.ts) (`transferPartnersOn(date)`).
+- A scheduled task re-checks transfer partners and bonuses on the 1st of each month, following [`docs/monthly-transfer-check.md`](docs/monthly-transfer-check.md), and merges the update itself if every check passes.
 - Transfer ratios and card terms carry verification dates. A test fails once any of them, or any Chase rule, ages past six months.
 
 ## Code layout
@@ -54,7 +56,8 @@ The app's own transparent assumptions, not a claim to match The Points Guy, Nerd
 |---|---|
 | `src/lib/verdict/` | The verdict engine: pure functions, no UI, shared by the web app and the server |
 | `src/utils/valuation.ts` | Point valuation and ranked redemption paths |
-| `src/data/` | Cards, transfer partners, Chase Boost rules, verdict thresholds |
+| `src/data/` | Cards, transfer partners, transfer bonuses, Chase Boost rules, verdict thresholds |
+| `src/lib/transfers.ts` | Transfer ratios as they stand on a given day: usual ratios, scheduled changes and running bonuses |
 | `src/lib/trips.ts`, `tripLink.ts` | Saved trips and comparison (in `localStorage`); trips as link parameters, after `#` for links made outside the app |
 | `src/lib/planPoints.ts`, `whatIf.ts` | Plan points across saved trips; re-run a trip with made-up cards or balances |
 | `src/lib/generalValue.ts` | The no-cards value check: bands from `verdict-config.json`, their colours and the scale; shown by `GeneralValueCard` and `ValueBand` (badges) |

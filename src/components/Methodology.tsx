@@ -10,6 +10,8 @@ import {
 import transferPartnersData from '../data/transferPartners.json';
 import verdictConfig from '../data/verdict-config.json';
 import { FOCUS_RING, TAP_TARGET } from '../styles/constants';
+import { activeBonuses, easternIsoDate } from '../lib/transfers';
+import { ISSUER_LABELS } from '../utils/issuers';
 import type { TransferPartner } from '../types';
 
 // The oldest partner date, not the newest: the app is only as current as its
@@ -24,6 +26,8 @@ const rate = (dollarsPerPoint: number) => formatUSDPerPoint(dollarsPerPoint);
 const strain = verdictConfig.strain;
 const clearlyBeatsPercent = Math.round((verdictConfig.clearly_beats_benchmark_multiplier - 1) * 100);
 const bands = verdictConfig.general_value_bands;
+const running = activeBonuses(easternIsoDate());
+const partnerNames = new Map((transferPartnersData as TransferPartner[]).map((p) => [p.id, p.name]));
 
 function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -200,6 +204,28 @@ export function Methodology() {
           </p>
         </Topic>
 
+        <Topic title="Transfer bonuses">
+          <p>
+            Banks sometimes add a bonus when you move points to one program for a few weeks, such as
+            40% more airline miles per point. While a bonus runs, PointCompass counts it in every
+            answer and says so in the assumptions. From the day after it ends, the usual rate applies
+            again on its own. Bonuses are checked at the start of each month against published
+            trackers.
+          </p>
+          {running.length > 0 ? (
+            <ul className="list-disc space-y-1 pl-5">
+              {running.map((b) => (
+                <li key={`${b.issuer}-${b.partnerId}`}>
+                  {ISSUER_LABELS[b.issuer]} to {partnerNames.get(b.partnerId) ?? b.partnerId}: {b.bonusPercent}% more, until{' '}
+                  {new Date(`${b.endsOn}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No bonuses are running right now.</p>
+          )}
+        </Topic>
+
         <Topic title="How current the data is">
           <p>
             Transfer rates were last checked in{' '}
@@ -211,9 +237,10 @@ export function Methodology() {
             {MAX_VERIFICATION_AGE_MONTHS} months without a check.
           </p>
           <p>
-            Banks change these terms without notice. In 2026 alone, Citi stopped transfers to
-            Aeromexico and added Japan Airlines, while Amex cut its Cathay Pacific rate and stopped
-            transfers to Etihad. Treat every figure as a snapshot, and check current terms with the
+            Banks change these terms without notice. In 2026 alone, Chase added Cathay Pacific and
+            Qantas, Bilt added Lufthansa and announced a lower World of Hyatt rate from January 2027,
+            Citi stopped transfers to Aeromexico and added Japan Airlines and Copa, and Amex cut its
+            Cathay Pacific rate and stopped transfers to Etihad. Treat every figure as a snapshot, and check current terms with the
             bank before using your points.
           </p>
         </Topic>

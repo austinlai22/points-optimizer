@@ -1,6 +1,6 @@
 import cardsData from '../../src/data/cards.json';
 import { tripLink } from '../../src/lib/tripLink';
-import transferPartnersData from '../../src/data/transferPartners.json';
+import { transferPartnersOn } from '../../src/lib/transfers';
 import boostData from '../../src/data/chase-points-boost.json';
 import verdictConfig from '../../src/data/verdict-config.json';
 import { CASH_NOT_GIVEN, breakevenPoints, describeRunway, evaluateVerdict, listChaseCardTypes, nonBoostRateStatedFor, verdictHeadline } from '../../src/lib/verdict';
@@ -15,7 +15,6 @@ import type { CardConfig, Issuer, TransferPartner, ValuationBasis } from '../../
 // carries source_url and verified_on; estimates say they're estimates.
 
 const cards = cardsData as CardConfig[];
-const transferPartners = transferPartnersData as TransferPartner[];
 
 export const BANKS = ['chase', 'capital_one', 'amex', 'citi', 'bank_of_america', 'bilt'] as const;
 export type Bank = (typeof BANKS)[number];
@@ -44,7 +43,7 @@ function transferText(issuer: Issuer, partner: TransferPartner, ratio: number): 
 
 export function listTransferPartners(bank: Bank) {
   const issuer = ISSUER_BY_BANK[bank];
-  const partners = transferPartners
+  const partners = transferPartnersOn()
     .filter((p) => p.ratiosByIssuer[issuer] !== undefined)
     .map((p) => ({
       program_id: p.id,
@@ -54,6 +53,18 @@ export function listTransferPartners(bank: Bank) {
       transfer: transferText(issuer, p, p.ratiosByIssuer[issuer]!),
       source_url: p.sourceUrls?.[issuer] ?? null,
       verified_on: p.verifiedOn ?? null,
+      // A transfer bonus running today, already counted in the ratio above.
+      transfer_bonus: p.activeBonuses?.[issuer]
+        ? {
+            bonus_percent: p.activeBonuses[issuer]!.percent,
+            ends_on: p.activeBonuses[issuer]!.endsOn,
+            usual_points_received_per_point: p.activeBonuses[issuer]!.baseRatio,
+            source_url: p.activeBonuses[issuer]!.sourceUrl,
+            verified_on: p.activeBonuses[issuer]!.verifiedOn,
+          }
+        : null,
+      // A ratio change the bank has announced for a later date.
+      scheduled_change: p.scheduledRatios?.[issuer] ? { points_received_per_point: p.scheduledRatios[issuer]!.ratio, from: p.scheduledRatios[issuer]!.from } : null,
     }));
 
   // Cards that transfer at a worse ratio than the bank's standard one.
@@ -62,7 +73,7 @@ export function listTransferPartners(bank: Bank) {
     .flatMap((c) =>
       Object.entries(c.partnerRatioOverrides!).map(([partnerId, multiplier]) => ({
         card: c.name,
-        applies_to: partnerId === '*' ? 'every partner' : (transferPartners.find((p) => p.id === partnerId)?.name ?? partnerId),
+        applies_to: partnerId === '*' ? 'every partner' : (transferPartnersOn().find((p) => p.id === partnerId)?.name ?? partnerId),
         ratio_multiplier: multiplier,
         note:
           partnerId === '*'
@@ -190,9 +201,9 @@ export interface RecommendInput {
 export function findProgram(query: string): TransferPartner {
   const q = query.trim().toLowerCase();
   const match =
-    transferPartners.find((p) => p.id === q) ??
-    transferPartners.find((p) => p.name.toLowerCase() === q) ??
-    transferPartners.filter((p) => p.name.toLowerCase().includes(q));
+    transferPartnersOn().find((p) => p.id === q) ??
+    transferPartnersOn().find((p) => p.name.toLowerCase() === q) ??
+    transferPartnersOn().filter((p) => p.name.toLowerCase().includes(q));
   if (Array.isArray(match)) {
     if (match.length === 1) return match[0];
     throw new ToolInputError(
@@ -262,7 +273,7 @@ export function recommendPayment(input: RecommendInput, today?: string) {
     awardTaxes: input.award_taxes_usd ?? 0,
     ownedCards,
     balances,
-    transferPartners,
+    transferPartners: transferPartnersOn(),
     award: partner
       ? { partnerId: partner.id, pointsRequired: input.award!.points_required, partnerPointsHeld: input.award!.points_already_held ?? 0 }
       : undefined,

@@ -63,6 +63,13 @@ export interface TransferPartner {
   // required of every real partner — data.test.ts enforces that, and fails
   // once any of them ages past the freshness window. See utils/freshness.ts.
   verifiedOn?: string;
+  // A ratio change a bank has announced for a future date, e.g. Bilt to
+  // World of Hyatt going to 4:3 on 2027-01-01. Applied from that date by
+  // transferPartnersOn(); until then ratiosByIssuer stands.
+  scheduledRatios?: Partial<Record<Issuer, { ratio: number; from: string; sourceUrl: string }>>;
+  // Set only by transferPartnersOn(): transfer bonuses running on that date,
+  // already multiplied into ratiosByIssuer. baseRatio is the usual ratio.
+  activeBonuses?: Partial<Record<Issuer, { percent: number; endsOn: string; baseRatio: number; sourceUrl: string; verifiedOn: string }>>;
 }
 
 // Which of the three per-point rates this app models should drive every

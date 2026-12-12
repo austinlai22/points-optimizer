@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import cardsData from './cards.json';
 import transferPartnersData from './transferPartners.json';
+import bonusesData from './transferBonuses.json';
 import boostData from './chase-points-boost.json';
 import faresData from './fares.json';
 import { TRACKED_AIRLINES } from '../lib/reports/brands';
@@ -424,7 +425,8 @@ describe('real data: transfer partner roster is complete per issuer', () => {
   // shrinking what Trip Optimizer can compare. Update deliberately when an
   // issuer actually adds or removes a partner.
   const EXPECTED: Record<Issuer, { airlines: number; hotels: number }> = {
-    chase: { airlines: 10, hotels: 4 },
+    // Cathay Pacific and Qantas added November 18, 2026.
+    chase: { airlines: 12, hotels: 4 },
     capitalOne: { airlines: 19, hotels: 4 },
     amex: { airlines: 16, hotels: 4 },
     citi: { airlines: 16, hotels: 5 },
@@ -433,7 +435,8 @@ describe('real data: transfer partner roster is complete per issuer', () => {
     bankOfAmerica: { airlines: 0, hotels: 0 },
     // Bilt is the only transferable currency that reaches Atmos (Alaska and
     // Hawaiian), which is why it's modelled at all.
-    bilt: { airlines: 18, hotels: 7 },
+    // Lufthansa Miles & More added December 10, 2026.
+    bilt: { airlines: 19, hotels: 7 },
   };
 
   it('matches each issuer\'s published airline and hotel partner counts', () => {
@@ -653,6 +656,67 @@ describe('real data: fares.json', () => {
       const ids = entry.fares.map((f) => f.id);
       expect(new Set(ids).size, code).toBe(ids.length);
       for (const fare of entry.fares) expect(CABINS, `${code} ${fare.id}`).toContain(fare.cabin);
+    }
+  });
+});
+
+describe('real data: transferBonuses.json', () => {
+  const { bonuses } = bonusesData as { bonuses: { issuer: string; partnerId: string; bonusPercent: number; startsOn?: string; endsOn: string; sourceUrls: string[]; verifiedOn: string }[] };
+  const partners = transferPartnersData as TransferPartner[];
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('names a real bank and a program that bank transfers to', () => {
+    for (const b of bonuses) {
+      const partner = partners.find((p) => p.id === b.partnerId);
+      expect(partner, `${b.issuer}→${b.partnerId}: unknown program`).toBeDefined();
+      expect(partner!.ratiosByIssuer[b.issuer as keyof TransferPartner['ratiosByIssuer']], `${b.issuer} doesn't transfer to ${b.partnerId}`).toBeDefined();
+    }
+  });
+
+  it('gives every bonus a sensible size, dates and at least one source', () => {
+    for (const b of bonuses) {
+      const id = `${b.issuer}→${b.partnerId}`;
+      expect(b.bonusPercent, id).toBeGreaterThan(0);
+      expect(b.bonusPercent, id).toBeLessThanOrEqual(150);
+      expect(isValidIsoDate(b.endsOn), `${id} endsOn`).toBe(true);
+      expect(isValidIsoDate(b.verifiedOn), `${id} verifiedOn`).toBe(true);
+      if (b.startsOn !== undefined) {
+        expect(isValidIsoDate(b.startsOn), `${id} startsOn`).toBe(true);
+        expect(b.startsOn <= b.endsOn, `${id} starts after it ends`).toBe(true);
+      }
+      expect(b.sourceUrls.length, `${id} sources`).toBeGreaterThan(0);
+      for (const url of b.sourceUrls) expect(url, id).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('has no two bonuses for the same bank and program at once', () => {
+    for (const a of bonuses) {
+      const overlapping = bonuses.filter(
+        (b) => b !== a && b.issuer === a.issuer && b.partnerId === a.partnerId && (b.startsOn ?? '0000') <= a.endsOn && (a.startsOn ?? '0000') <= b.endsOn,
+      );
+      expect(overlapping, `${a.issuer}→${a.partnerId}`).toEqual([]);
+    }
+  });
+
+  // Ended bonuses stop counting on their own; this keeps the file from
+  // filling up with them. The monthly check removes them.
+  it('keeps no bonus that ended more than 60 days ago', () => {
+    const cutoff = new Date(Date.now() - 60 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const old = bonuses.filter((b) => b.endsOn < cutoff).map((b) => `${b.issuer}→${b.partnerId} (ended ${b.endsOn})`);
+    expect(old, `today is ${today}`).toEqual([]);
+  });
+});
+
+describe('real data: scheduled ratio changes', () => {
+  it('applies only to a bank that transfers to the program, with a date, ratio and source', () => {
+    for (const p of transferPartnersData as TransferPartner[]) {
+      for (const [issuer, change] of Object.entries(p.scheduledRatios ?? {})) {
+        const id = `${p.id}/${issuer}`;
+        expect(p.ratiosByIssuer[issuer as keyof TransferPartner['ratiosByIssuer']], id).toBeDefined();
+        expect(isValidIsoDate(change!.from), id).toBe(true);
+        expect(change!.ratio, id).toBeGreaterThan(0);
+        expect(change!.sourceUrl, id).toMatch(/^https:\/\//);
+      }
     }
   });
 });

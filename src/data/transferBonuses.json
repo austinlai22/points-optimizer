@@ -1,0 +1,50 @@
+{
+  "notes": "Transfer bonuses running now. Each multiplies the bank's normal ratio to that program from startsOn to endsOn (inclusive, US Eastern dates, as the banks state them), then stops counting on its own. Checked against at least two of the trackers listed in each entry.",
+  "bonuses": [
+    {
+      "issuer": "chase",
+      "partnerId": "virginatlantic",
+      "bonusPercent": 40,
+      "startsOn": "2026-11-17",
+      "endsOn": "2026-12-30",
+      "sourceUrls": [
+        "https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/",
+        "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"
+      ],
+      "verifiedOn": "2026-12-12"
+    },
+    {
+      "issuer": "amex",
+      "partnerId": "avianca",
+      "bonusPercent": 10,
+      "endsOn": "2026-12-16",
+      "sourceUrls": [
+        "https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/",
+        "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"
+      ],
+      "verifiedOn": "2026-12-12"
+    },
+    {
+      "issuer": "capitalOne",
+      "partnerId": "qatar",
+      "bonusPercent": 15,
+      "endsOn": "2026-12-14",
+      "sourceUrls": [
+        "https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/",
+        "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"
+      ],
+      "verifiedOn": "2026-12-12"
+    },
+    {
+      "issuer": "capitalOne",
+      "partnerId": "copa",
+      "bonusPercent": 30,
+      "endsOn": "2026-12-31",
+      "sourceUrls": [
+        "https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/",
+        "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"
+      ],
+      "verifiedOn": "2026-12-12"
+    }
+  ]
+}

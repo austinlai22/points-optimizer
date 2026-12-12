@@ -25725,7 +25725,7 @@ var transferPartners_default = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "choice",
@@ -25738,10 +25738,10 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "hilton",
@@ -25752,10 +25752,10 @@ var transferPartners_default = [
 			"bilt": 1
 		},
 		"sourceUrls": {
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "ihg",
@@ -25769,7 +25769,7 @@ var transferPartners_default = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "leadinghotels",
@@ -25780,10 +25780,10 @@ var transferPartners_default = [
 			"citi": .2
 		},
 		"sourceUrls": {
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "marriott",
@@ -25796,10 +25796,10 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "iprefer",
@@ -25815,7 +25815,7 @@ var transferPartners_default = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "hyatt",
@@ -25829,7 +25829,12 @@ var transferPartners_default = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12",
+		"scheduledRatios": { "bilt": {
+			"ratio": .75,
+			"from": "2027-01-01",
+			"sourceUrl": "https://thepointsguy.com/news/bilt-hyatt-transfer-devaluation/"
+		} }
 	},
 	{
 		"id": "wyndham",
@@ -25847,15 +25852,15 @@ var transferPartners_default = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "ana",
 		"name": "ANA Mileage Club",
 		"type": "airline",
 		"ratiosByIssuer": { "amex": 1 },
-		"sourceUrls": { "amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners" },
-		"verifiedOn": "2026-11-02"
+		"sourceUrls": { "amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/" },
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "aerlingus",
@@ -25868,10 +25873,10 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "aeromexico",
@@ -25883,9 +25888,9 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners"
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "aeroplan",
@@ -25900,10 +25905,10 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "flyingblue",
@@ -25919,11 +25924,11 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "aa",
@@ -25931,7 +25936,7 @@ var transferPartners_default = [
 		"type": "airline",
 		"ratiosByIssuer": { "citi": 1 },
 		"sourceUrls": { "citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/" },
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "atmos",
@@ -25939,7 +25944,7 @@ var transferPartners_default = [
 		"type": "airline",
 		"ratiosByIssuer": { "bilt": 1 },
 		"sourceUrls": { "bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/" },
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "avianca",
@@ -25953,11 +25958,11 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "britishairways",
@@ -25972,28 +25977,30 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "cathay",
 		"name": "Cathay Pacific Asia Miles",
 		"type": "airline",
 		"ratiosByIssuer": {
+			"chase": 1,
 			"capitalOne": 1,
 			"amex": .8,
 			"citi": 1,
 			"bilt": 1
 		},
 		"sourceUrls": {
+			"chase": "https://upgradedpoints.com/credit-cards/chase-ultimate-rewards-transfer-partners/",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "copa",
@@ -26007,15 +26014,15 @@ var transferPartners_default = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"citi": "https://frequentmiler.com/citi-adds-new-transfer-partner-copa-connectmiles/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "delta",
 		"name": "Delta SkyMiles",
 		"type": "airline",
 		"ratiosByIssuer": { "amex": 1 },
-		"sourceUrls": { "amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners" },
-		"verifiedOn": "2026-11-02"
+		"sourceUrls": { "amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/" },
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "eva",
@@ -26029,7 +26036,7 @@ var transferPartners_default = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "emirates",
@@ -26043,11 +26050,11 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "etihad",
@@ -26063,7 +26070,7 @@ var transferPartners_default = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "finnair",
@@ -26071,7 +26078,7 @@ var transferPartners_default = [
 		"type": "airline",
 		"ratiosByIssuer": { "capitalOne": 1 },
 		"sourceUrls": { "capitalOne": "https://www.capitalone.com/credit-cards/travel-partners" },
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "iberia",
@@ -26084,10 +26091,10 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "jal",
@@ -26103,7 +26110,7 @@ var transferPartners_default = [
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "jetblue",
@@ -26119,27 +26126,29 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://newsroom.biltrewards.com/jetblue-transfer"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "qantas",
 		"name": "Qantas Frequent Flyer",
 		"type": "airline",
 		"ratiosByIssuer": {
+			"chase": 1,
 			"capitalOne": 1,
 			"amex": 1,
 			"citi": 1
 		},
 		"sourceUrls": {
+			"chase": "https://upgradedpoints.com/credit-cards/chase-ultimate-rewards-transfer-partners/",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "qatar",
@@ -26153,11 +26162,11 @@ var transferPartners_default = [
 		},
 		"sourceUrls": {
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "singapore",
@@ -26172,10 +26181,10 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "southwest",
@@ -26189,7 +26198,7 @@ var transferPartners_default = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "tap",
@@ -26203,7 +26212,7 @@ var transferPartners_default = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "thai",
@@ -26211,7 +26220,7 @@ var transferPartners_default = [
 		"type": "airline",
 		"ratiosByIssuer": { "citi": 1 },
 		"sourceUrls": { "citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/" },
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "turkish",
@@ -26227,7 +26236,7 @@ var transferPartners_default = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "united",
@@ -26241,7 +26250,7 @@ var transferPartners_default = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
 	},
 	{
 		"id": "virginatlantic",
@@ -26257,13 +26266,109 @@ var transferPartners_default = [
 		"sourceUrls": {
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
-			"amex": "https://upgradedpoints.com/amex-membership-rewards-transfer-partners",
+			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-11-02"
+		"verifiedOn": "2026-12-12"
+	},
+	{
+		"id": "lufthansa",
+		"name": "Lufthansa Miles & More",
+		"type": "airline",
+		"ratiosByIssuer": { "bilt": 1 },
+		"sourceUrls": { "bilt": "https://upgradedpoints.com/news/bilt-adds-lufthansa-miles-more-transfer-partner/" },
+		"verifiedOn": "2026-12-12"
 	}
 ];
+//#endregion
+//#region src/data/transferBonuses.json
+var bonuses = [
+	{
+		"issuer": "chase",
+		"partnerId": "virginatlantic",
+		"bonusPercent": 40,
+		"startsOn": "2026-11-17",
+		"endsOn": "2026-12-30",
+		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
+		"verifiedOn": "2026-12-12"
+	},
+	{
+		"issuer": "amex",
+		"partnerId": "avianca",
+		"bonusPercent": 10,
+		"endsOn": "2026-12-16",
+		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
+		"verifiedOn": "2026-12-12"
+	},
+	{
+		"issuer": "capitalOne",
+		"partnerId": "qatar",
+		"bonusPercent": 15,
+		"endsOn": "2026-12-14",
+		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
+		"verifiedOn": "2026-12-12"
+	},
+	{
+		"issuer": "capitalOne",
+		"partnerId": "copa",
+		"bonusPercent": 30,
+		"endsOn": "2026-12-31",
+		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
+		"verifiedOn": "2026-12-12"
+	}
+];
+//#endregion
+//#region src/lib/transfers.ts
+const BASE_TRANSFER_PARTNERS = transferPartners_default;
+const TRANSFER_BONUSES = bonuses;
+function easternIsoDate(now = /* @__PURE__ */ new Date()) {
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		timeZone: "America/New_York",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(now);
+	const get = (t) => parts.find((p) => p.type === t)?.value ?? "";
+	return `${get("year")}-${get("month")}-${get("day")}`;
+}
+function activeBonuses(day) {
+	return TRANSFER_BONUSES.filter((b) => (!b.startsOn || b.startsOn <= day) && day <= b.endsOn);
+}
+const cache = /* @__PURE__ */ new Map();
+function transferPartnersOn(when = /* @__PURE__ */ new Date()) {
+	const day = typeof when === "string" ? when : easternIsoDate(when);
+	const hit = cache.get(day);
+	if (hit) return hit;
+	const bonuses = activeBonuses(day);
+	const result = BASE_TRANSFER_PARTNERS.map((partner) => {
+		const ratios = { ...partner.ratiosByIssuer };
+		for (const [issuer, change] of Object.entries(partner.scheduledRatios ?? {})) if (ratios[issuer] !== void 0 && change.from <= day) ratios[issuer] = change.ratio;
+		const active = {};
+		for (const b of bonuses) {
+			if (b.partnerId !== partner.id || ratios[b.issuer] === void 0) continue;
+			const baseRatio = ratios[b.issuer];
+			ratios[b.issuer] = Math.round(baseRatio * (1 + b.bonusPercent / 100) * 1e4) / 1e4;
+			active[b.issuer] = {
+				percent: b.bonusPercent,
+				endsOn: b.endsOn,
+				baseRatio,
+				sourceUrl: b.sourceUrls[0],
+				verifiedOn: b.verifiedOn
+			};
+		}
+		return Object.keys(active).length ? {
+			...partner,
+			ratiosByIssuer: ratios,
+			activeBonuses: active
+		} : {
+			...partner,
+			ratiosByIssuer: ratios
+		};
+	});
+	cache.set(day, result);
+	return result;
+}
 //#endregion
 //#region src/data/chase-points-boost.json
 var non_boost_rate = {
@@ -26617,6 +26722,12 @@ const CASH_NOT_GIVEN = {
 const CLEARLY_BEATS = verdict_config_default.clearly_beats_benchmark_multiplier;
 const EPSILON = 1e-9;
 const atLeast = (value, threshold) => value >= threshold - EPSILON;
+const formatDay = (day) => (/* @__PURE__ */ new Date(`${day}T12:00:00Z`)).toLocaleDateString("en-US", {
+	month: "long",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC"
+});
 const BASIS_DESCRIPTION = {
 	cashBack: "cash value",
 	guaranteed: "travel value (what they buy on a card's travel site)",
@@ -26829,6 +26940,13 @@ function evaluateVerdict(input) {
 		const reachable = partner !== void 0 && ownedCards.some((c) => c.transferEligible && partner.ratiosByIssuer[c.issuer] !== void 0);
 		assumptions.push(reachable ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} booking, so it isn't one of the options.` : `None of your cards transfer points to ${name}, so its points price isn't one of the options.`);
 	}
+	if (award) {
+		const partner = transferPartners.find((p) => p.id === award.partnerId);
+		for (const issuer of issuers) {
+			const bonus = partner?.activeBonuses?.[issuer];
+			if (bonus) assumptions.push(`Includes ${ISSUER_LABELS[issuer]}'s ${bonus.percent}% transfer bonus to ${partner.name}, which ends ${formatDay(bonus.endsOn)}. After that the usual ratio applies.`);
+		}
+	}
 	if (award && awardTaxes === 0 && options.some((o) => o.kind === "transfer")) assumptions.push("Taxes and fees when paying with points are assumed to be $0. Enter them if the airline or hotel charges any.");
 	if (payCash.strained || decision.code === "protectsCash") assumptions.push(`Cash is treated as stretched if paying would leave less than ${formatMonths(verdict_config_default.strain.min_months_of_buffer)} of your usual spending, or if the trip costs more than ${verdict_config_default.strain.negative_leftover_max_share_of_cash * 100}% of your cash while your spending exceeds your income. These thresholds are this app's own rule of thumb.`);
 	return {
@@ -26881,7 +26999,6 @@ const CARD_TERMS_VERIFIED_ON = "2026-08-01";
 //#endregion
 //#region server/mcp/tools.ts
 const cards = cards_default;
-const transferPartners = transferPartners_default;
 const BANKS = [
 	"chase",
 	"capital_one",
@@ -26906,18 +27023,29 @@ function transferText(issuer, partner, ratio) {
 }
 function listTransferPartners(bank) {
 	const issuer = ISSUER_BY_BANK[bank];
-	const partners = transferPartners.filter((p) => p.ratiosByIssuer[issuer] !== void 0).map((p) => ({
+	const partners = transferPartnersOn().filter((p) => p.ratiosByIssuer[issuer] !== void 0).map((p) => ({
 		program_id: p.id,
 		program: p.name,
 		type: p.type,
 		points_received_per_point: p.ratiosByIssuer[issuer],
 		transfer: transferText(issuer, p, p.ratiosByIssuer[issuer]),
 		source_url: p.sourceUrls?.[issuer] ?? null,
-		verified_on: p.verifiedOn ?? null
+		verified_on: p.verifiedOn ?? null,
+		transfer_bonus: p.activeBonuses?.[issuer] ? {
+			bonus_percent: p.activeBonuses[issuer].percent,
+			ends_on: p.activeBonuses[issuer].endsOn,
+			usual_points_received_per_point: p.activeBonuses[issuer].baseRatio,
+			source_url: p.activeBonuses[issuer].sourceUrl,
+			verified_on: p.activeBonuses[issuer].verifiedOn
+		} : null,
+		scheduled_change: p.scheduledRatios?.[issuer] ? {
+			points_received_per_point: p.scheduledRatios[issuer].ratio,
+			from: p.scheduledRatios[issuer].from
+		} : null
 	}));
 	const cardExceptions = cards.filter((c) => c.issuer === issuer && c.partnerRatioOverrides).flatMap((c) => Object.entries(c.partnerRatioOverrides).map(([partnerId, multiplier]) => ({
 		card: c.name,
-		applies_to: partnerId === "*" ? "every partner" : transferPartners.find((p) => p.id === partnerId)?.name ?? partnerId,
+		applies_to: partnerId === "*" ? "every partner" : transferPartnersOn().find((p) => p.id === partnerId)?.name ?? partnerId,
 		ratio_multiplier: multiplier,
 		note: partnerId === "*" ? `Transfers at ${Math.round(multiplier * 100)}% of the standard ratio to every partner.` : `Transfers at ${Math.round(multiplier * 100)}% of the standard ratio to this partner.`,
 		source_url: c.sourceUrl ?? null,
@@ -27007,7 +27135,7 @@ function pointsBoostRules(cardType) {
 }
 function findProgram(query) {
 	const q = query.trim().toLowerCase();
-	const match = transferPartners.find((p) => p.id === q) ?? transferPartners.find((p) => p.name.toLowerCase() === q) ?? transferPartners.filter((p) => p.name.toLowerCase().includes(q));
+	const match = transferPartnersOn().find((p) => p.id === q) ?? transferPartnersOn().find((p) => p.name.toLowerCase() === q) ?? transferPartnersOn().filter((p) => p.name.toLowerCase().includes(q));
 	if (Array.isArray(match)) {
 		if (match.length === 1) return match[0];
 		throw new ToolInputError(match.length === 0 ? `Unknown program "${query}". Use a program_id from list_transfer_partners.` : `"${query}" matches ${match.map((p) => p.name).join(", ")}. Use a program_id from list_transfer_partners.`);
@@ -27062,7 +27190,7 @@ function recommendPayment(input, today) {
 		awardTaxes: input.award_taxes_usd ?? 0,
 		ownedCards,
 		balances,
-		transferPartners,
+		transferPartners: transferPartnersOn(),
 		award: partner ? {
 			partnerId: partner.id,
 			pointsRequired: input.award.points_required,

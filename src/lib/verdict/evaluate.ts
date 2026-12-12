@@ -32,6 +32,10 @@ const CLEARLY_BEATS = verdictConfig.clearly_beats_benchmark_multiplier;
 const EPSILON = 1e-9;
 const atLeast = (value: number, threshold: number) => value >= threshold - EPSILON;
 
+// "December 30, 2026" for a YYYY-MM-DD day.
+const formatDay = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
 const BASIS_DESCRIPTION: Record<ValuationBasis, string> = {
   cashBack: 'cash value',
   guaranteed: 'travel value (what they buy on a card\'s travel site)',
@@ -391,6 +395,18 @@ export function evaluateVerdict(input: VerdictInput): VerdictResult {
         ? `Your points aren't enough to transfer for the ${formatPoints(award.pointsRequired)}-point ${name} booking, so it isn't one of the options.`
         : `None of your cards transfer points to ${name}, so its points price isn't one of the options.`,
     );
+  }
+  // A transfer bonus running now is part of the price, and it ends, so say so.
+  if (award) {
+    const partner = transferPartners.find((p) => p.id === award.partnerId);
+    for (const issuer of issuers) {
+      const bonus = partner?.activeBonuses?.[issuer];
+      if (bonus) {
+        assumptions.push(
+          `Includes ${ISSUER_LABELS[issuer]}'s ${bonus.percent}% transfer bonus to ${partner!.name}, which ends ${formatDay(bonus.endsOn)}. After that the usual ratio applies.`,
+        );
+      }
+    }
   }
   if (award && awardTaxes === 0 && options.some((o) => o.kind === 'transfer')) {
     assumptions.push('Taxes and fees when paying with points are assumed to be $0. Enter them if the airline or hotel charges any.');

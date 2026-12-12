@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import cardsData from '../data/cards.json';
-import transferPartnersData from '../data/transferPartners.json';
+import { shortDate, transferPartnersOn } from '../lib/transfers';
 import { useCardBalances } from '../context/CardBalancesContext';
 import { computeRedemptionPaths } from '../utils/valuation';
 import { computeDenseRanks } from '../utils/ranking';
@@ -52,7 +52,8 @@ import { DEFAULT_VALUATION_BASIS } from '../types';
 import type { CardConfig, Issuer, PartnerType, RedemptionPath, TransferPartner } from '../types';
 
 const cards = cardsData as CardConfig[];
-const transferPartners = transferPartnersData as TransferPartner[];
+// Today's ratios, with any transfer bonus running now multiplied in.
+const transferPartners = transferPartnersOn();
 
 const PARTNER_TYPE_LABELS: Record<PartnerType, string> = {
   hotel: 'Hotels',
@@ -597,7 +598,7 @@ export function TripOptimizerView() {
                                   {generalMode
                                     ? partner.name
                                     : `${partner.name} (${relevantIssuersFor(partner)
-                                        .map((issuer) => ISSUER_LABELS[issuer])
+                                        .map((issuer) => (partner.activeBonuses?.[issuer] ? `${ISSUER_LABELS[issuer]} +${partner.activeBonuses[issuer]!.percent}%` : ISSUER_LABELS[issuer]))
                                         .join(', ')})`}
                                 </option>
                               ))}
@@ -630,7 +631,14 @@ export function TripOptimizerView() {
                       />
                       <p className="mt-1.5 text-xs text-navy-950/50">
                         As shown by {selectedPartner.name}
-                        {generalMode ? '.' : `. Transfers from ${selectedPartnerIssuers.map((issuer) => ISSUER_LABELS[issuer]).join(' or ')}.`}
+                        {generalMode
+                          ? '.'
+                          : `. Transfers from ${selectedPartnerIssuers
+                              .map((issuer) => {
+                                const bonus = selectedPartner.activeBonuses?.[issuer];
+                                return bonus ? `${ISSUER_LABELS[issuer]} (${bonus.percent}% bonus until ${shortDate(bonus.endsOn)})` : ISSUER_LABELS[issuer];
+                              })
+                              .join(' or ')}.`}
                       </p>
                     </div>
 

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import transferPartnersData from '../data/transferPartners.json';
+import { transferPartnersOn } from './transfers';
 import { CASH_NOT_GIVEN, CASH_NOT_GIVEN_ASSUMPTION, evaluateVerdict, inferChaseCardType, verdictHeadline } from './verdict';
 import type { PointsOption, VerdictResult } from './verdict/types';
 import { ISSUER_LABELS } from '../utils/issuers';
@@ -78,7 +79,7 @@ export function evaluateTrip(trip: TripInputs, ctx: TripContext): TripVerdict | 
       awardTaxes: trip.awardCashFees,
       ownedCards: ctx.ownedCards,
       balances: ctx.balances,
-      transferPartners,
+      transferPartners: transferPartnersOn(),
       award:
         trip.selectedPartnerId && trip.pointsRequired > 0
           ? { partnerId: trip.selectedPartnerId, pointsRequired: trip.pointsRequired, partnerPointsHeld: trip.partnerPointsHeld }
@@ -110,7 +111,8 @@ export function partnerName(id: string): string | null {
 // "from Chase".
 export function describePointsOption(option: PointsOption): { title: string; detail: string } {
   if (option.kind === 'transfer') {
-    return { title: `Transfer to ${option.partner?.name ?? 'partner'}`, detail: `from ${ISSUER_LABELS[option.issuer]}` };
+    const bonus = option.partner?.activeBonuses?.[option.issuer];
+    return { title: `Transfer to ${option.partner?.name ?? 'partner'}`, detail: `from ${ISSUER_LABELS[option.issuer]}${bonus ? `, ${bonus.percent}% bonus` : ''}` };
   }
   if (option.kind === 'chaseTravel') return { title: 'Book in Chase Travel', detail: option.isEstimate ? 'estimated price' : 'price you entered' };
   return { title: `${ISSUER_LABELS[option.issuer]} travel site`, detail: 'book with points' };
@@ -220,7 +222,7 @@ export interface EnteredValue {
 // takes 30,000 Amex points.
 export function valueFromInputs(trip: TripInputs, heldIssuers: Issuer[]): EnteredValue | null {
   const candidates: EnteredValue[] = [];
-  const partner = transferPartners.find((p) => p.id === trip.selectedPartnerId);
+  const partner = transferPartnersOn().find((p) => p.id === trip.selectedPartnerId);
   if (partner && trip.pointsRequired > 0) {
     const ratios = Object.entries(partner.ratiosByIssuer) as [Issuer, number][];
     const held = ratios.filter(([issuer]) => heldIssuers.includes(issuer)).sort((a, b) => b[1] - a[1]);

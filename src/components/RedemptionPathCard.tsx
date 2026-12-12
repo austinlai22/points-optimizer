@@ -3,6 +3,7 @@ import { AnimatedNumber } from './AnimatedNumber';
 import { CardArt } from './visuals/CardArt';
 import { CARD_SURFACE, HERO_SURFACE, LABEL_BASE, LABEL_ON_DARK } from '../styles/constants';
 import type { RedemptionPath } from '../types';
+import { shortDate } from '../lib/transfers';
 
 interface RedemptionPathCardProps {
   path: RedemptionPath;
@@ -106,6 +107,11 @@ export function RedemptionPathCard({ path, rank, isTied, tripCashPrice }: Redemp
                 `Book directly with ${partner?.name}`
               : `Transfer to ${partner?.name}`}
         </p>
+        {kind === 'transfer' && !needsNoTransfer && partner?.activeBonuses?.[card.issuer] && (
+          <p className="mt-1 inline-flex rounded-full bg-teal/10 px-2 py-0.5 text-xs font-semibold text-teal">
+            {partner.activeBonuses[card.issuer]!.percent}% transfer bonus until {shortDate(partner.activeBonuses[card.issuer]!.endsOn)}
+          </p>
+        )}
         <p className={`mt-0.5 font-mono text-xs ${textMuted}`}>
           {formatUSD(card.annualFee)}/yr annual fee
         </p>

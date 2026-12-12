@@ -15,6 +15,10 @@ _None yet. Format:_
 
 ## 3.0.0 (in progress)
 
+- **Transfer partners checked (December 12, 2026)**: Chase now transfers to Cathay Pacific Asia Miles and Qantas Frequent Flyer at 1:1 (since November 18). Bilt now transfers to Lufthansa Miles & More at 1:1 (since December 10), a new program in the app. Bilt to World of Hyatt goes to 4:3 on January 1, 2027, and the app switches on that date. Amex, Capital One, Citi and Bank of America were unchanged. Every program's check date moved to December 12, 2026.
+- **Transfer bonuses**: counted in every answer while they run, then dropped on their own the day after they end (dates read in US Eastern time, as banks state them). Shown in the program list ("Chase +40%"), under the points price, on the ranked option, in the recommendation's assumptions, in the methodology, and in the assistant's and the Claude connector's partner lists. Running now: Chase to Virgin Atlantic +40% (to Dec 30), Amex to Avianca +10% (to Dec 16), Capital One to Qatar +15% (to Dec 14), Capital One to Copa +30% (to Dec 31). Tests check every bonus names a real route, has dates and sources, doesn't overlap another, and is removed within 60 days of ending.
+- **Monthly check**: a scheduled task on the 1st of each month (Pacific time) re-checks partners and bonuses following `docs/monthly-transfer-check.md`, and merges the update itself when tests, lint and the build pass.
+
 - **Chase Travel price check** after each recommendation, with the Points Boost question, and **opt-in anonymous price reports** (only the fields on the privacy page; kept 24 months; not published).
 - **Agent tool**: `/api/mcp`, a read-only remote MCP server with five tools on the same engine and data, for Claude custom connectors and other MCP clients. Explained at `/agents`.
 - **Bulk import** of your own Chase Travel price entries (`npm run import-reports`), checked with the website's rules and marked `source = admin`; every report now records whether a visitor or an admin entered it.

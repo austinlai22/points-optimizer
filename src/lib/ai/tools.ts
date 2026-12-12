@@ -1,4 +1,4 @@
-import transferPartnersData from '../../data/transferPartners.json';
+import { transferPartnersOn } from '../transfers';
 import { formatCents, verdictHeadline } from '../verdict';
 import type { PointsOption } from '../verdict/types';
 import { describePointsOption, evaluateTrip, MAX_COMPARE, partnerName, type SavedTrip, type TripContext, type TripInputs, type TripVerdict } from '../trips';
@@ -7,7 +7,7 @@ import { isNoWhatIf, runWhatIf, type WhatIf } from '../whatIf';
 import cardsData from '../../data/cards.json';
 import { ISSUER_LABELS } from '../../utils/issuers';
 import { formatUSD, formatUSDExact } from '../../utils/format';
-import type { Issuer, TransferPartner } from '../../types';
+import type { Issuer } from '../../types';
 import { sanitizeParsedTrip, type ParsedTrip } from './protocol';
 import { BAND_LABELS, bandReason, generalValueForTrip, notOneToOneNote } from '../generalValue';
 
@@ -16,7 +16,6 @@ import { BAND_LABELS, bandReason, generalValueForTrip, notOneToOneNote } from '.
 // built here to carry no balances and no cash amounts: points a booking would
 // spend, yes; points held or dollars in the bank, never.
 
-const transferPartners = transferPartnersData as TransferPartner[];
 const CARD_IDS = new Set((cardsData as { id: string }[]).map((c) => c.id));
 
 // A change the assistant suggests. Nothing happens until the person taps
@@ -272,9 +271,15 @@ export function runTool(name: string, args: Record<string, unknown>, ctx: ToolCo
       if (!(bank in ISSUER_LABELS)) return { error: 'Unknown bank.' };
       return {
         bank: ISSUER_LABELS[bank],
-        partners: transferPartners
+        partners: transferPartnersOn()
           .filter((p) => p.ratiosByIssuer[bank] !== undefined)
-          .map((p) => ({ program: p.name, type: p.type, points_received_per_point: p.ratiosByIssuer[bank], verified_on: p.verifiedOn })),
+          .map((p) => ({
+            program: p.name,
+            type: p.type,
+            points_received_per_point: p.ratiosByIssuer[bank],
+            transfer_bonus: p.activeBonuses?.[bank] ? { bonus_percent: p.activeBonuses[bank]!.percent, ends_on: p.activeBonuses[bank]!.endsOn, usual_ratio: p.activeBonuses[bank]!.baseRatio } : undefined,
+            verified_on: p.verifiedOn,
+          })),
       };
     }
     case 'cents_per_point': {

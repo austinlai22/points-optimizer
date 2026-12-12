@@ -36,6 +36,7 @@ export const AIRLINES_BY_PROGRAM: Record<string, { code: string; name: string }[
   iberia: [{ code: 'IB', name: 'Iberia' }],
   jal: [{ code: 'JL', name: 'Japan Airlines' }],
   jetblue: [{ code: 'B6', name: 'JetBlue' }],
+  lufthansa: [{ code: 'LH', name: 'Lufthansa' }],
   qantas: [{ code: 'QF', name: 'Qantas' }],
   qatar: [{ code: 'QR', name: 'Qatar Airways' }],
   singapore: [{ code: 'SQ', name: 'Singapore Airlines' }],
