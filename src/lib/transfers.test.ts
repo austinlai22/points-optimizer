@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import cardsData from '../data/cards.json';
-import type { CardConfig } from '../types';
+import type { CardConfig, TransferPartner } from '../types';
 import { evaluateVerdict } from './verdict';
-import { activeBonuses, easternIsoDate, TRANSFER_BONUSES, transferPartnersFrom, transferPartnersOn } from './transfers';
+import { easternIsoDate, transferPartnersFrom, type TransferBonus } from './transfers';
 
 const cards = cardsData as CardConfig[];
+
+// Fixed examples rather than the live data files, which the twice-monthly
+// check rewrites: these test the rules, whatever is running today.
+const PARTNERS: TransferPartner[] = [
+  { id: 'virginatlantic', name: 'Virgin Atlantic', type: 'airline', ratiosByIssuer: { chase: 1, capitalOne: 1 } },
+  { id: 'copa', name: 'Copa', type: 'airline', ratiosByIssuer: { capitalOne: 0.75 } },
+  {
+    id: 'hyatt',
+    name: 'World of Hyatt',
+    type: 'hotel',
+    ratiosByIssuer: { chase: 1, bilt: 1 },
+    scheduledRatios: { bilt: { ratio: 0.75, from: '2027-01-01', sourceUrl: 'https://example.com' } },
+  },
+];
+const BONUSES: TransferBonus[] = [
+  { issuer: 'chase', partnerId: 'virginatlantic', bonusPercent: 40, startsOn: '2026-11-17', endsOn: '2026-12-30', sourceUrls: ['https://example.com'], verifiedOn: '2026-12-12' },
+  { issuer: 'capitalOne', partnerId: 'copa', bonusPercent: 30, endsOn: '2026-12-31', sourceUrls: ['https://example.com'], verifiedOn: '2026-12-12' },
+];
+const transferPartnersOn = transferPartnersFrom(PARTNERS, BONUSES);
 const ratio = (day: string, partner: string, issuer: 'chase' | 'bilt' | 'capitalOne') =>
   transferPartnersOn(day).find((p) => p.id === partner)!.ratiosByIssuer[issuer];
 
@@ -52,10 +71,7 @@ describe('transfer ratios on a given day', () => {
   });
 
   it('lists nothing as running once every bonus has ended', () => {
-    const last = TRANSFER_BONUSES.map((b) => b.endsOn).sort().at(-1)!;
-    const after = new Date(`${last}T12:00:00Z`);
-    after.setUTCDate(after.getUTCDate() + 1);
-    expect(activeBonuses(after.toISOString().slice(0, 10))).toEqual([]);
+    expect(transferPartnersOn('2027-01-01').filter((p) => p.activeBonuses)).toEqual([]);
   });
 });
 

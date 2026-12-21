@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import cardsData from './cards.json';
 import transferPartnersData from './transferPartners.json';
-import bonusesData from './transferBonuses.json';
+import { transferPartnersFrom, type TransferBonus } from '../lib/transfers';
 import boostData from './chase-points-boost.json';
 import faresData from './fares.json';
 import { TRACKED_AIRLINES } from '../lib/reports/brands';
@@ -660,8 +660,11 @@ describe('real data: fares.json', () => {
   });
 });
 
+// The real file: test/setup.ts replaces a plain import with an empty list.
+const realBonuses = await vi.importActual<{ default: { bonuses: TransferBonus[] } }>('./transferBonuses.json');
+
 describe('real data: transferBonuses.json', () => {
-  const { bonuses } = bonusesData as { bonuses: { issuer: string; partnerId: string; bonusPercent: number; startsOn?: string; endsOn: string; sourceUrls: string[]; verifiedOn: string }[] };
+  const { bonuses } = realBonuses.default;
   const partners = transferPartnersData as TransferPartner[];
   const today = new Date().toISOString().slice(0, 10);
 
@@ -695,6 +698,21 @@ describe('real data: transferBonuses.json', () => {
         (b) => b !== a && b.issuer === a.issuer && b.partnerId === a.partnerId && (b.startsOn ?? '0000') <= a.endsOn && (a.startsOn ?? '0000') <= b.endsOn,
       );
       expect(overlapping, `${a.issuer}→${a.partnerId}`).toEqual([]);
+    }
+  });
+
+  it('raises the ratio on each bonus\'s last day and not the day after', () => {
+    const on = transferPartnersFrom(partners, bonuses);
+    const usual = transferPartnersFrom(partners, []);
+    const ratio = (list: TransferPartner[], b: TransferBonus) => list.find((p) => p.id === b.partnerId)!.ratiosByIssuer[b.issuer]!;
+    for (const b of bonuses) {
+      const id = `${b.issuer}→${b.partnerId}`;
+      const next = new Date(`${b.endsOn}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      const after = next.toISOString().slice(0, 10);
+      expect(ratio(on(b.endsOn), b), id).toBeCloseTo(ratio(usual(b.endsOn), b) * (1 + b.bonusPercent / 100), 3);
+      const followedByAnother = bonuses.some((x) => x !== b && x.issuer === b.issuer && x.partnerId === b.partnerId && (x.startsOn ?? '') <= after && after <= x.endsOn);
+      if (!followedByAnother) expect(ratio(on(after), b), id).toBe(ratio(usual(after), b));
     }
   });
 

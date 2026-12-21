@@ -26291,23 +26291,7 @@ var bonuses = [
 		"startsOn": "2026-11-17",
 		"endsOn": "2026-12-30",
 		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
-		"verifiedOn": "2026-12-12"
-	},
-	{
-		"issuer": "amex",
-		"partnerId": "avianca",
-		"bonusPercent": 10,
-		"endsOn": "2026-12-16",
-		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
-		"verifiedOn": "2026-12-12"
-	},
-	{
-		"issuer": "capitalOne",
-		"partnerId": "qatar",
-		"bonusPercent": 15,
-		"endsOn": "2026-12-14",
-		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"issuer": "capitalOne",
@@ -26315,7 +26299,15 @@ var bonuses = [
 		"bonusPercent": 30,
 		"endsOn": "2026-12-31",
 		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
+	},
+	{
+		"issuer": "amex",
+		"partnerId": "hilton",
+		"bonusPercent": 30,
+		"endsOn": "2026-12-31",
+		"sourceUrls": ["https://thepointsguy.com/loyalty-programs/current-transfer-bonuses/", "https://upgradedpoints.com/news/current-credit-card-transfer-bonuses/"],
+		"verifiedOn": "2026-12-21"
 	}
 ];
 //#endregion

@@ -35,8 +35,11 @@ describe('generalValueCheck', () => {
     expect(generalValueCheck({ tripCashPrice: 700, partner: partner('united'), pointsRequired: 0, awardCashFees: 0 })).toBeNull();
   });
   it('flags programs not every bank transfers to at 1:1', () => {
-    expect(generalValueCheck({ tripCashPrice: 300, partner: partner('hilton'), pointsRequired: 60000, awardCashFees: 0 })!.notOneToOne).toBe(true);
-    expect(generalValueCheck({ tripCashPrice: 300, partner: partner('hyatt'), pointsRequired: 15000, awardCashFees: 0 })!.notOneToOne).toBe(false);
+    // Made-up programs, since real ratios change.
+    const program = (ratiosByIssuer: TransferPartner['ratiosByIssuer']): TransferPartner => ({ id: 'x', name: 'X', type: 'hotel', ratiosByIssuer });
+    const check = (p: TransferPartner) => generalValueCheck({ tripCashPrice: 300, partner: p, pointsRequired: 15000, awardCashFees: 0 })!.notOneToOne;
+    expect(check(program({ amex: 2, bilt: 1 }))).toBe(true);
+    expect(check(program({ chase: 1, bilt: 1 }))).toBe(false);
   });
   it('never goes below zero when the taxes exceed the price', () => {
     const r = generalValueCheck({ tripCashPrice: 100, partner: partner('united'), pointsRequired: 10000, awardCashFees: 150 })!;
