@@ -185,7 +185,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "choice",
@@ -201,7 +201,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "hilton",
@@ -215,7 +215,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "ihg",
@@ -229,7 +229,7 @@ const transferPartners = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "leadinghotels",
@@ -243,7 +243,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "marriott",
@@ -259,7 +259,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "iprefer",
@@ -275,7 +275,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "hyatt",
@@ -289,7 +289,7 @@ const transferPartners = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12",
+		"verifiedOn": "2026-12-21",
 		"scheduledRatios": { "bilt": {
 			"ratio": .75,
 			"from": "2027-01-01",
@@ -312,7 +312,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "ana",
@@ -320,7 +320,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "amex": 1 },
 		"sourceUrls": { "amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "aerlingus",
@@ -336,7 +336,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "aeromexico",
@@ -350,7 +350,7 @@ const transferPartners = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "aeroplan",
@@ -368,7 +368,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "flyingblue",
@@ -388,7 +388,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "aa",
@@ -396,7 +396,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "citi": 1 },
 		"sourceUrls": { "citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "atmos",
@@ -404,7 +404,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "bilt": 1 },
 		"sourceUrls": { "bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "avianca",
@@ -422,7 +422,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "britishairways",
@@ -440,7 +440,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "cathay",
@@ -460,7 +460,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "copa",
@@ -474,7 +474,7 @@ const transferPartners = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"citi": "https://frequentmiler.com/citi-adds-new-transfer-partner-copa-connectmiles/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "delta",
@@ -482,7 +482,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "amex": 1 },
 		"sourceUrls": { "amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "eva",
@@ -496,7 +496,7 @@ const transferPartners = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "emirates",
@@ -514,7 +514,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "etihad",
@@ -530,7 +530,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "finnair",
@@ -538,7 +538,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "capitalOne": 1 },
 		"sourceUrls": { "capitalOne": "https://www.capitalone.com/credit-cards/travel-partners" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "iberia",
@@ -554,7 +554,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "jal",
@@ -570,7 +570,7 @@ const transferPartners = [
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "jetblue",
@@ -590,7 +590,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://newsroom.biltrewards.com/jetblue-transfer"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "qantas",
@@ -608,7 +608,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "qatar",
@@ -626,7 +626,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "singapore",
@@ -644,7 +644,7 @@ const transferPartners = [
 			"amex": "https://upgradedpoints.com/credit-cards/amex-membership-rewards-transfer-partners/",
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "southwest",
@@ -658,7 +658,7 @@ const transferPartners = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "tap",
@@ -672,7 +672,7 @@ const transferPartners = [
 			"capitalOne": "https://www.capitalone.com/credit-cards/travel-partners",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "thai",
@@ -680,7 +680,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "citi": 1 },
 		"sourceUrls": { "citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "turkish",
@@ -696,7 +696,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "united",
@@ -710,7 +710,7 @@ const transferPartners = [
 			"chase": "https://www.chase.com/personal/credit-cards/education/basics/how-to-transfer-chase-ultimate-rewards-points",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "virginatlantic",
@@ -730,7 +730,7 @@ const transferPartners = [
 			"citi": "https://www.thepointsguy.com/loyalty-programs/citi-transfer-partners/",
 			"bilt": "https://www.thepointsguy.com/loyalty-programs/bilt-transfer-partners/"
 		},
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	},
 	{
 		"id": "lufthansa",
@@ -738,7 +738,7 @@ const transferPartners = [
 		"type": "airline",
 		"ratiosByIssuer": { "bilt": 1 },
 		"sourceUrls": { "bilt": "https://upgradedpoints.com/news/bilt-adds-lufthansa-miles-more-transfer-partner/" },
-		"verifiedOn": "2026-12-12"
+		"verifiedOn": "2026-12-21"
 	}
 ];
 const PROGRAM_LIST = transferPartners.map((p) => `${p.id}: ${p.name}`).join("\n");
